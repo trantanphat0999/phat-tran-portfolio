@@ -1,13 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-labelledby="title desc">
-  <title id="title">Tran Tan Phat monogram</title>
-  <desc id="desc">White geometric TTP initials on a graphite tile with a green quality assurance check.</desc>
-  <rect x="2" y="2" width="96" height="96" rx="25" fill="#27272a"/>
-  <rect x="8" y="8" width="84" height="84" rx="20" fill="none" stroke="#52525b"/>
-  <g fill="#fafafa">
-    <path d="M17 29h21v7h-7v28h-7V36h-7z"/>
-    <path d="M41 29h21v7h-7v28h-7V36h-7z"/>
-    <path fill-rule="evenodd" d="M65 29h9c8 0 12 4 12 11s-4 11-12 11h-2v13h-7V29zm7 7v8h2c3 0 5-1 5-4s-2-4-5-4h-2z"/>
-  </g>
-  <path d="M19 77h34" stroke="#71717a" stroke-width="3" stroke-linecap="round"/>
-  <path d="m65 76 6 6 13-14" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Phat Tran</title>
+  <rect width="64" height="64" rx="16" fill="#192455"/>
+  <path fill="#fff" fill-rule="evenodd" d="M10 50V15h14a13 13 0 0 1 0 26h-6v9zm8-27v10h6a5 5 0 0 0 0-10z"/>
+  <path fill="#66ead0" d="M36 15h20v8h-6v27h-8V23h-2a17 17 0 0 0-4-8Z"/>
 </svg>

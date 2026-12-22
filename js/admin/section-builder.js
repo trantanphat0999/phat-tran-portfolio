@@ -1,3 +1,4 @@
+import {adminText} from './language.js';
 import {FIELD_TYPES,validateGeneratedIcon,validateSectionFields} from '../portfolio/section-model.js';
 import {PLACEMENTS,BLOCK_CV_SECTIONS} from '../portfolio/custom-blocks.js';
 import {blockMarkup,sectionIcon} from '../portfolio/custom-renderer.js';
@@ -25,7 +26,7 @@ export function mountSectionEditor(host,section,{remember,onChange,status,onMove
  $('[data-section-fields]').oninput=event=>{
   const input=event.target,key=input.dataset.schema,field=section.fields.find(value=>value.id===input.closest('[data-field-id]')?.dataset.fieldId);if(!key||!field)return;
   if(key==='type'&&section.items.some(item=>item.values[field.id]!==undefined&&item.values[field.id]!=='')){
-   if(!confirm('Changing this field type clears its values in every item. Undo can restore them.')){input.value=field.type;return;}
+   if(!confirm(adminText('Changing this field type clears its values in every item. Undo can restore them.'))){input.value=field.type;return;}
   }
   mutate(()=>{field[key]=key==='required'?input.checked:key==='options'?input.value.split('\n').map(value=>value.trim()).filter(Boolean):input.value;if(key==='type'){for(const item of section.items)delete item.values[field.id];field.options=field.type==='select'?['Option 1']:[];}});
   if(key==='type')fields();items();
@@ -34,7 +35,7 @@ export function mountSectionEditor(host,section,{remember,onChange,status,onMove
   const row=event.target.closest('[data-field-id]'),index=section.fields.findIndex(field=>field.id===row?.dataset.fieldId);if(index<0)return;
   const button=event.target.closest('button');if(!button)return;
   if(button.hasAttribute('data-field-delete')){
-   const field=section.fields[index];if(section.items.some(item=>item.values[field.id]!==undefined&&item.values[field.id]!=='')&&!confirm('Remove this field and its values from every draft item? Undo is available.'))return;
+   const field=section.fields[index];if(section.items.some(item=>item.values[field.id]!==undefined&&item.values[field.id]!=='')&&!confirm(adminText('Remove this field and its values from every draft item? Undo is available.')))return;
    mutate(()=>{section.fields.splice(index,1);for(const item of section.items)delete item.values[field.id];});
   }else if(button.hasAttribute('data-field-move')){
    const next=index+Number(button.dataset.fieldMove);if(next<0||next>=section.fields.length)return;mutate(()=>{const [field]=section.fields.splice(index,1);section.fields.splice(next,0,field);});

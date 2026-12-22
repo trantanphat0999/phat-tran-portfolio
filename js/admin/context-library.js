@@ -1,3 +1,4 @@
+import {adminText} from './language.js';
 import {SYMBOLS} from '../icons.js';
 import {runAi,assertAiCurrent} from '../ai/service.js';
 import {escape as e,studioStyles,uuid,contextPicker} from './studio-ui.js';
@@ -27,7 +28,7 @@ export async function mountContexts(host){
  editor.querySelector('[data-save]').onclick=async()=>{if(busy)return;busy=true;try{if(doc.items.some(x=>!x.title.trim()||!x.text.trim()||x.text.length>30000))throw new Error('Every context needs a title and text (up to 30,000 characters).');if(doc.items.some(x=>x.link&&!/^https?:\/\//i.test(x.link)))throw new Error('Reference links must use HTTP(S).');const saved=await api.writeAdminDoc('context-library',doc);doc._revision=saved.data._revision;localStorage.removeItem('portfolio.contextDraft');window.dispatchEvent(new CustomEvent('portfolio-context-changed'));status('Private context library synced.');}catch(error){status(error.message);}finally{busy=false;}};
  editor.querySelector('[data-default]').onclick=async()=>{try{if(!doc.items.find(i=>i.id===id)?.enabled)throw new Error('Enable and save this context first.');const saved=await api.readAdminDoc('context-library');if(!saved?.items.some(i=>i.id===id&&i.enabled!==false))throw new Error('Save the context library first.');const {loadAiSettings}=await import('../ai/service.js'),settings=await loadAiSettings();settings.defaultContextIds=[...new Set([...settings.defaultContextIds,id])];await api.writeAiConfig(settings);window.dispatchEvent(new CustomEvent('portfolio-ai-settings-changed'));status('Added to default AI context selection.');}catch(error){status(error.message);}};
  editor.querySelector('[data-undo]').onclick=()=>{if(undo.length){doc=JSON.parse(undo.pop());list();edit(selected);stash();}};
- editor.querySelector('[data-reload]').onclick=async()=>{if(!confirm('Replace unsaved context edits with the synced library?'))return;doc=await api.readAdminDoc('context-library')||{version:1,_revision:0,items:[]};undo=[];list();edit(doc.items[0]?.id);status('Synced library loaded.');};
+ editor.querySelector('[data-reload]').onclick=async()=>{if(!confirm(adminText('Replace unsaved context edits with the synced library?')))return;doc=await api.readAdminDoc('context-library')||{version:1,_revision:0,items:[]};undo=[];list();edit(doc.items[0]?.id);status('Synced library loaded.');};
  }
  host.querySelector('[data-new]').onclick=()=>{remember();const id=uuid();doc.items.push({id,title:'New context',purpose:'AI reference',text:'',tags:[],link:'',enabled:true,revision:1});list();edit(id);stash();};
  host.querySelector('[data-list]').onclick=event=>{const button=event.target.closest('[data-id]');if(button)edit(button.dataset.id);};

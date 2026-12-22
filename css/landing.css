@@ -36,9 +36,9 @@ svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8;
 header,footer,.contact,.actions,.touch,.primary,#export-btn,.availability,.role,.location,nav,nav a {
   display:flex; align-items:center;
 }
-header,footer { justify-content:space-between }
+footer { justify-content:space-between }
+header { justify-content:flex-end }
 header { padding:clamp(22px,4.5vh,54px) 0; position:relative; z-index:1 }
-.mark { width:56px; height:auto }
 .contact { gap:34px }
 .availability { color:#484b62; gap:11px; font-size:14px; font-weight:600 }
 .availability::before { content:""; width:8px; height:8px; border-radius:50%; background:#15a676; box-shadow:0 0 0 5px #16b88519 }
@@ -136,7 +136,6 @@ nav a::after { content:""; width:15px; height:15px; background:currentColor; mas
   :root { --gutter:clamp(18px,6vw,42px) }
   body { background:radial-gradient(ellipse 80% 38% at 50% 25%,#d9e5fd,transparent),#fafafe }
   header { padding:20px 0 }
-  .mark { width:44px }
   .touch { min-height:44px; padding:0 15px; gap:8px; font-size:13px }
   .availability { display:none }
   main { grid-template-columns:100%; align-content:center; padding:22px 0 30px; gap:30px; text-align:center }

@@ -22,7 +22,7 @@ function render() {
   status.hidden = header.openToWork === false || !header.availability;
   const photo = find('.portrait img');
   const {src} = profilePhotoAssets(header.profilePhoto ?? header.avatar);
-  photo.alt = find('.mark').alt = header.name;
+  photo.alt = header.name;
   if (src) photo.src = src;
   else photo.removeAttribute('src');
   photo.hidden = !src;

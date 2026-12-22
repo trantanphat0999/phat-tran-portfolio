@@ -1,4 +1,18 @@
 {
+  "hosting": {
+    "public": ".firebase/site",
+    "predeploy": ["node tools/build-hosting.cjs"],
+    "headers": [
+      {
+        "source": "**/*.@(html|js|mjs|css|svg)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "**/*.mjs",
+        "headers": [{ "key": "Content-Type", "value": "text/javascript; charset=utf-8" }]
+      }
+    ]
+  },
   "storage": { "rules": "storage.rules" },
   "firestore": {
     "rules": "firestore.rules",

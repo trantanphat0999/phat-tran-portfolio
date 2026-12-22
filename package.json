@@ -7,7 +7,7 @@
     "test:landing": "node tests/landing-browser.cjs",
     "test:browser": "node tests/motion-browser.cjs && node tests/browser-regression.cjs && node tests/browser-extended.cjs && node tests/cv-upgrade.cjs && node tests/media-scroll.cjs && node tests/icons-browser.cjs && node tests/admin-workspace.cjs && node tests/ai-studio-browser.cjs && node tests/claude-cli-browser.cjs && node tests/cv-config-browser.cjs && node tests/career-release-browser.cjs && node tests/admin-cv-usability.cjs && node tests/jd-preparation-browser.cjs",
     "test:profiles": "node --test tests/profile-import.test.mjs && node tests/profile-import-browser.cjs",
-    "test:admin-design": "node tests/admin-design-review.cjs",
+    "test:admin-design": "node tests/admin-design-review.cjs && node tests/admin-language.cjs",
     "test:sections": "node --test tests/custom-sections.test.mjs && node tests/custom-sections-browser.cjs",
     "test:theme": "node --test tests/theme.test.mjs && node tests/theme-browser.cjs",
     "test:jd": "node --test tests/jd-preparation.test.mjs && node tests/jd-preparation-browser.cjs",

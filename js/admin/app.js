@@ -1,3 +1,4 @@
+import {adminText, initAdminLanguage} from './language.js';
 import { landingContent, publicLink, socialKey } from '../public-profile.js';
 import {runAi,assertAiCurrent,loadAiSettings} from '../ai/service.js';
 import {activeProvider,normalizeSettings} from '../ai/settings.js';
@@ -124,6 +125,7 @@ export function initAdminMode() {
   injectEditModal();
   initFormUsability();
   injectAdminToolbar();
+  initAdminLanguage();
   setAdminFirebaseStatus(window._firebaseConnectionStatus || 'disconnected');
   setupFooterTrigger();
   window.addEventListener('portfolio-firebase-status', (event) => {
@@ -245,10 +247,11 @@ function injectPasswordModal() {
   document.body.insertAdjacentHTML('beforeend', `
     <div id="admin-pw-overlay" class="am-overlay">
       <div id="admin-pw-box" class="am-pw-box">
-        <div class="am-pw-icon">🔐</div>
-        <h2 class="am-pw-title">Admin Mode</h2>
+        <button type="button" data-admin-language></button>
+        <img class="am-pw-icon" src="image/pt.svg" width="48" height="48" alt="">
+        <h2 class="am-pw-title">Portfolio Studio</h2>
         <p class="am-pw-subtitle">Enter your Firebase Auth password</p>
-        <input id="admin-pw-input" class="am-pw-input" type="password"
+        <input id="admin-pw-input" aria-label="Admin password" class="am-pw-input" type="password"
                placeholder="Password..." autocomplete="off">
         <p id="admin-pw-error" class="am-pw-error"></p>
         <div class="am-pw-btns">
@@ -277,11 +280,12 @@ function injectAdminToolbar() {
   document.body.insertAdjacentHTML('beforeend', `
     <div id="admin-toolbar" class="am-toolbar am-hidden">
       <div class="am-toolbar-inner">
-        <span class="am-toolbar-badge">Portfolio / Admin</span>
+        <span class="am-toolbar-badge"><img src="image/pt.svg" alt="" width="36" height="36"> Portfolio Studio</span>
         <div class="am-toolbar-actions">
+          <button type="button" class="am-btn" data-admin-language></button>
           <button class="am-btn am-btn-sm" id="admin-config-btn">
             <span id="admin-firebase-dot" class="am-firebase-dot is-disconnected" title="Firebase disconnected"></span>
-            🤖 Config
+            AI settings
           </button>
           <button class="am-btn am-btn-sm am-btn-cv" id="admin-export-cv-btn">CV Studio</button>
           <button class="am-btn am-btn-sm" id="admin-workspace-toggle">Preview site</button>
@@ -422,7 +426,6 @@ function activateAdminMode() {
   
   // Note: injectAddNewButtons is handled via addEditButtons -> am-edit-menu -> "Add New"
   
-  showToast('Admin Mode Enabled', 'success');
   
   // Initialize AI Widget globally
   initGlobalAIWidget();
@@ -430,7 +433,7 @@ function activateAdminMode() {
 
 function deactivateAdminMode(force = false) {
   if(force!==true&&mutationBusy){showToast('Please wait for the current save.','info');return;}
-  if(force!==true&&isDirty()&&!window.confirm('Discard unsaved Admin edits and exit?'))return;
+  if(force!==true&&isDirty()&&!window.confirm(adminText('Discard unsaved Admin edits and exit?')))return;
   if(window._cvClose&&window._cvClose(force===true)===false)return;
   if(force===true){modalSession++;document.getElementById('admin-edit-save').disabled=true;}
   else closeEditModal(true);
@@ -703,7 +706,7 @@ async function openEditModal(section, label) {
 
 function closeEditModal(force = false) {
   if (mutationBusy) return;
-  if (force !== true && isDirty() && !window.confirm('Discard unsaved changes?')) return;
+  if (force !== true && isDirty() && !window.confirm(adminText('Discard unsaved changes?'))) return;
   modalSession++;
   document.getElementById('admin-edit-overlay').classList.remove('am-visible');
   currentSection = null;

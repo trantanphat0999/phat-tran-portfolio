@@ -62,6 +62,8 @@ New official releases store immutable PDFs in Firebase Storage. Visitors downloa
 
 **Storage setup is still required for new frozen PDF releases**, according to the [11 October 2026 setup review](docs/ADMIN_PERMISSIONS_AND_CV_STUDIO_FIX.md). Create or connect the bucket, verify `storageBucket` in `js/firebase-config.js`, deploy `storage.rules` and configure CORS. Preview, editing and private Firestore drafts remain available independently of this setup.
 
+Use **VI** or **EN** on the admin sign-in screen or toolbar to switch interface language. The browser remembers this choice separately from CV content and interview language.
+
 ## Local AI service
 
 ```bash
@@ -163,7 +165,7 @@ The brand combines a geometric **TTP** monogram with a green QA check and graphi
 | [image/readme-banner.gif](image/readme-banner.gif) | Animated README banner, 1600 × 720, with a seamless six-second loop. |
 | [image/readme-banner.png](image/readme-banner.png) | Static version of the banner for previews or placements that require a still image. |
 | [image/logo.svg](image/logo.svg) | Compact horizontal name/title lockup on a light background. |
-| [image/logo-icon.svg](image/logo-icon.svg) | Compact monogram used by the existing site favicon. |
+| [image/logo-icon.svg](image/logo-icon.svg) | Standalone copy of the [PT mark](image/pt.svg) used in admin and as the favicon. |
 
 The compact logos are SVG and remain sharp at any size. Keep all assets' aspect ratios when resizing. Rebuild the GIF and PNG with `python tools/build-readme-banner.py` (requires Pillow); the generator uses the repository's bundled Roboto fonts.
 

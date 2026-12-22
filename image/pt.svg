@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 44">
-  <path fill="#181932" d="M3 7h15a11 11 0 0 1 0 22h-6v-7h6a4 4 0 1 0 0-8h-7v23H3zm24 0h26v7h-9v23h-8V14h-4a15 15 0 0 0-5-7Z"/>
-  <circle fill="#334fcb" cx="53" cy="33" r="4.25"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Phat Tran</title>
+  <rect width="64" height="64" rx="16" fill="#192455"/>
+  <path fill="#fff" fill-rule="evenodd" d="M10 50V15h14a13 13 0 0 1 0 26h-6v9zm8-27v10h6a5 5 0 0 0 0-10z"/>
+  <path fill="#66ead0" d="M36 15h20v8h-6v27h-8V23h-2a17 17 0 0 0-4-8Z"/>
 </svg>

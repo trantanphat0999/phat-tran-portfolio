@@ -88,6 +88,8 @@ export const SYMBOLS = {
   drag:'<circle cx="8" cy="5" r="1"/><circle cx="16" cy="5" r="1"/><circle cx="8" cy="12" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="8" cy="19" r="1"/><circle cx="16" cy="19" r="1"/>',
   folder:'<path d="M3 7V5h6l2 2h10v13H3V7Z"/>',
   settings:'<path d="m9 3-1 3-3 1v3l-2 2 2 2v3l3 1 1 3h6l1-3 3-1v-3l2-2-2-2V7l-3-1-1-3H9Z"/><circle cx="12" cy="12" r="3"/>',
+  'side-bar':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  stack:'<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
   subtract:'<path d="M5 12h14"/>',
 };
 

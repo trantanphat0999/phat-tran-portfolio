@@ -15,6 +15,13 @@ const profile=fs.readFileSync('tests/profile-import-browser.cjs','utf8').match(/
   await page.locator('#admin-login-trigger').evaluate(el=>el.click());
   await page.locator('#admin-pw-input').fill('test');await page.locator('#admin-pw-submit').click();
   await page.waitForSelector('.ws-task');assert.equal(await page.locator('.ws-task').count(),3);
+  await page.waitForFunction(()=>document.querySelector('.ws-brand img')?.naturalWidth>0);
+  assert.equal(await page.locator('#admin-toolbar .ws-top').isVisible(),true);
+  for(const width of [320,375,768,1024,1440]){
+   await page.setViewportSize({width,height:1000});
+   assert.ok(await page.locator('#admin-toolbar').evaluate(el=>el.scrollWidth<=el.clientWidth+1),`Toolbar overflow at ${width}`);
+   assert.ok(await page.locator('.ws-content').evaluate(el=>el.scrollWidth<=el.clientWidth+1),`Overview overflow at ${width}`);
+  }
   await page.screenshot({path:'test-results/admin-review-overview.png'});
   await page.locator('#ws-sidebar-toggle').click();
   assert.equal(await page.locator('#ws-sidebar-toggle').getAttribute('aria-expanded'),'false');
@@ -28,6 +35,7 @@ const profile=fs.readFileSync('tests/profile-import-browser.cjs','utf8').match(/
   assert.equal(await page.locator('[data-content-tab="blocks"]').getAttribute('tabindex'),'0');
   await page.waitForSelector('#ws-content-builder .ws-card');await page.screenshot({path:'test-results/admin-review-blocks.png'});
   await page.locator('[data-content-tab="facts"]').click();await page.waitForSelector('#ws-career-library .ws-card');
+  assert.equal(await page.locator('#ws-add-section').isVisible(),false);
   await page.screenshot({path:'test-results/admin-review-facts.png'});
   for(const key of ['import','profiles','ai','settings']){
    await navigate(key);await page.waitForTimeout(350);
@@ -73,6 +81,7 @@ const profile=fs.readFileSync('tests/profile-import-browser.cjs','utf8').match(/
    await navigate(key);await page.waitForTimeout(200);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`Overflow on ${key}`);
    assert.ok(await page.locator('.ws-main').evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1),`Main overflow on ${key}`);
+   assert.ok(await page.locator('.ws-content').evaluate(el=>el.scrollWidth<=el.clientWidth+1),`Content overflow on ${key}`);
    await page.screenshot({path:`test-results/admin-review-mobile-${key}.png`});
   }
   assert.deepEqual(errors,[]);console.log('Admin review passed: seven routes, settings/content subtabs, keyboard, sidebar, wider CV items, search/filters, focus writing and mobile.');
