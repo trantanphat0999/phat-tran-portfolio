@@ -2,9 +2,11 @@
   <img src="image/readme-banner.gif" alt="Tran Tan Phat — Senior QA Engineer. Large animated banner with oversized typography, a TTP monogram and an emerald verification orbit." width="1600">
 </p>
 
-# Tran Tan Phat · Senior QA Portfolio
+# Tran Tan Phat · Quality Assurance Lead Portfolio
 
-Personal portfolio and owner workspace for **Tran Tan Phat, Senior Quality Assurance Engineer**. The public site presents experience, skills, projects, achievements, education and contact details. Admin manages content, reviewed CVs, private career evidence and AI assistance.
+[Landing page](https://trantanphat0999.github.io/phat-tran-portfolio/) | [Portfolio](https://trantanphat0999.github.io/phat-tran-portfolio/portfolio.html)
+
+Personal portfolio and owner workspace for **Phat Tran, Quality Assurance Lead**. The public site presents experience, skills, projects, achievements, education and contact details. Admin manages content, reviewed CVs, private career evidence and AI assistance.
 
 Built with HTML, compiled Tailwind CSS and Vanilla JavaScript. The portfolio runs on static hosting; Firebase provides authentication, content storage and CV artifacts. AI uses an optional protected backend.
 

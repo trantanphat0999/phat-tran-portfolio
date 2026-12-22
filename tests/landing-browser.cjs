@@ -71,10 +71,10 @@ const root = process.env.LANDING_TEST_URL || 'http://127.0.0.1:5173/';
     await page.waitForFunction(()=>Math.abs(document.querySelector('#projects').getBoundingClientRect().top)<180,null,{timeout:8000});
     await page.getByRole('link',{name:'Home',exact:true}).click();
     await view.waitFor();
-    const noJs=await browser.newPage({javaScriptEnabled:false});
+    const noJs=await browser.newPage({javaScriptEnabled:false,reducedMotion:"reduce"});
     await noJs.goto(root);
     await noJs.getByRole('link',{name:'View Portfolio'}).click();
-    await noJs.waitForURL('**/portfolio.html');
+    await noJs.waitForURL('**/portfolio.html',{waitUntil:'domcontentloaded'});
     assert.deepEqual(errors,[]);
     console.log('Landing: responsive layout, motion preferences, keyboard, Back, CV, deep link, Home and no-JS navigation passed.');
   } finally {await browser.close();}
