@@ -28,7 +28,7 @@ export const profileRepository=createProfileRepository({assertOwner:()=>{if(!win
    const request=route.request().postDataJSON();if(request.messages[1].content.includes('"mode":"optimize"'))output.summary.overview='Creates thoughtful product experiences grounded in design and research.';
    await route.fulfill({contentType:'application/json',body:JSON.stringify({choices:[{message:{content:JSON.stringify({portfolioJson:JSON.stringify(output),industry:'Product design',visualTheme:'design',summary:'Designer portfolio',warnings:['CV chưa có số điện thoại.'],generatedFields:output.summary.overview===data.summary.overview?[]:['summary.overview']})}}]})});
   });
-  await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
+  await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
   await page.locator('#admin-login-trigger').evaluate(el=>el.click());await page.locator('#admin-pw-input').fill('test');await page.locator('#admin-pw-submit').click();await page.waitForSelector('#admin-workspace:not([hidden])');
   await page.evaluate(()=>window.__aiConfig={connectionStatus:'success',baseUrl:'https://ai.example.test',apiKey:btoa('test'),model:'test'});
   await page.locator('#ws-fullscreen').click();await page.waitForFunction(()=>!!document.fullscreenElement);await page.locator('#ws-fullscreen').click();await page.waitForFunction(()=>!document.fullscreenElement);

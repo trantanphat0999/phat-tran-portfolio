@@ -21,6 +21,10 @@ Open **http://127.0.0.1:5173/**. On Windows, double-click `start-local-server.ba
 
 Run `npm run build` after changing Tailwind classes or rebuilding bundled assets. Generated CSS and vendor assets are committed for static hosting.
 
+## Landing page
+
+The public root opens the introduction. **View Portfolio** opens [the detailed profile](http://127.0.0.1:5173/portfolio.html). Both pages use the same official CV dialog. The local admin server opens the detail view directly. Run `npm run test:landing` with the public local server running to check navigation and the current public CV. See the [landing page plan](docs/LANDING_PAGE.md) for the design, dependencies and review.
+
 ## Features
 
 - Responsive portfolio with project details, media previews and contact links.
@@ -120,7 +124,8 @@ Seeding writes bundled defaults to Firestore; review the target project and cont
 
 ```text
 .
-├── index.html                  # Public portfolio
+├── index.html                  # Landing page
+├── portfolio.html              # Portfolio detail and Admin workspace
 ├── css/                        # Site styles, Tailwind input and generated CSS
 ├── image/                      # Logos, photos and project/certification assets
 ├── js/
@@ -191,7 +196,7 @@ Rules tests use the demo project in `firebase.emulators.json`. The public portfo
 
 ## Development notes and documentation
 
-Keep `data-pl="..."` anchors in `index.html` stable: the loader uses them to render sections. New sections need matching seed data, rendering and Admin forms. Store local images under `image/` and use relative paths. Local cache supplements Firestore when offline.
+Keep `data-pl="..."` anchors in `portfolio.html` stable: the loader uses them to render sections. New sections need matching seed data, rendering and Admin forms. Store local images under `image/` and use relative paths. Local cache supplements Firestore when offline.
 
 The stack also includes Firebase Auth/Storage, IntersectionObserver motion controls, SortableJS, EmailJS, the SVG icon registry, pdfmake with embedded Unicode fonts and PDF.js previews.
 

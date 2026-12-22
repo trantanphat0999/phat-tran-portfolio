@@ -15,7 +15,7 @@ const base=fs.readFileSync('tests/browser-regression.cjs','utf8').match(/const m
    const result={label:'Research notebook',reason:'Open notebook with evidence lines.',paths:mode==='invalid'?['<script>alert(1)</script>']:['M 4 3 L 20 3 L 20 21 L 4 21 Z','M 8 8 L 16 8','M 8 12 L 16 12','M 8 16 L 13 16']};
    await route.fulfill({contentType:'application/json',body:JSON.stringify({choices:[{message:{content:JSON.stringify(result)}}]})});
   });
-  await page.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
+  await page.goto('http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
   await page.locator('#admin-login-trigger').evaluate(el=>el.click());await page.locator('#admin-pw-input').fill('test');await page.locator('#admin-pw-submit').click();
   await page.locator('[data-ws-nav=content]').click();await page.locator('[data-content-tab=blocks]').click();
   const builder=page.locator('#ws-content-builder');await page.locator('#ws-add-section').click();

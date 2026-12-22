@@ -17,7 +17,7 @@ const mock=fs.readFileSync('tests/browser-regression.cjs','utf8').match(/const m
  export async function assertAiCurrent(){if(window.__planStale)throw new Error('AI settings changed');}
  `;
  await page.route('**/js/ai/service.js*',route=>route.fulfill({contentType:'application/javascript',body:service}));
- await page.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
+ await page.goto('http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
  const click=s=>page.locator(s).evaluate(e=>e.click());
  await click('#admin-login-trigger');await page.locator('#admin-pw-input').fill('test');await click('#admin-pw-submit');await page.waitForSelector('#admin-workspace:not([hidden])');
  await click('[data-ws-nav="cv"]');await page.waitForFunction(()=>/^\d+ pages?$/.test(document.querySelector('#am-cv-page-count')?.textContent||''));

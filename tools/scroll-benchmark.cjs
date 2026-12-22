@@ -22,7 +22,7 @@ const median=values=>values.slice().sort((a,b)=>a-b)[Math.floor(values.length/2)
         await page.route('**/js/firebase-config.js*',route=>route.fulfill({contentType:'application/javascript',body:mock}));
         await page.route('https://cdn.jsdelivr.net/npm/@emailjs/**',route=>route.abort());
         await page.route('https://fonts.googleapis.com/**',route=>route.abort());
-        await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/',{waitUntil:'load'});
+        await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/portfolio.html',{waitUntil:'load'});
         await page.waitForFunction(()=>window._portfolioData);
         await page.evaluate(top=>scrollTo({top,behavior:'instant'}),position);
         await page.waitForTimeout(1500);

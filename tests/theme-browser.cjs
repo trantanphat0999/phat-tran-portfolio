@@ -13,7 +13,7 @@ export const writeWebsiteTheme=async(theme,revision)=>{
  try{
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',error=>errors.push(error.message));page.on('dialog',dialog=>dialog.accept());
   await page.route('**/js/firebase-config.js*',route=>route.fulfill({contentType:'application/javascript',body:mock}));
-  await page.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
+  await page.goto('http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
   const login=async()=>{await page.locator('#admin-login-trigger').evaluate(el=>el.click());await page.locator('#admin-pw-input').fill('test');await page.locator('#admin-pw-submit').click();};
   const appearance=async()=>{await page.locator('[data-ws-nav=settings]').click();await page.locator('[data-settings-tab=appearance]').click();await page.waitForSelector('[data-theme-picker]');};
   await login();await appearance();const host=page.locator('#ws-theme-studio');
@@ -63,7 +63,7 @@ export const writeWebsiteTheme=async(theme,revision)=>{
   await page.waitForFunction(()=>document.querySelector('[data-theme-status]').textContent.includes('Profile changed'));
   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--theme-primary').trim()),'#7c3aed');
   await host.locator('[data-theme-restore]').click();await page.waitForFunction(()=>document.querySelector('[data-theme-status]').textContent.includes('profile or published metadata changed'));
-  const staticPage=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});await staticPage.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});
+  const staticPage=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});await staticPage.goto('http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});
   assert.equal(await staticPage.locator('[data-ai-skills-card]').count(),1);assert.equal(await staticPage.locator('[data-ai-skills-card] .ai-skills-item').count(),5);assert.equal(await staticPage.locator('.skills-category-card').filter({hasText:'ChatGPT, Claude, Grok'}).count(),0);await staticPage.close();
   await host.locator('[data-theme-palette=ocean]').click();await host.locator('[data-theme-save]').click();await page.waitForFunction(()=>document.querySelector('[data-theme-status]').textContent.includes('draft saved'));
   await page.evaluate(()=>window.__holdThemeRead=true);await host.locator('[data-theme-restore]').click();await page.waitForFunction(()=>typeof window.__releaseThemeRead==='function');

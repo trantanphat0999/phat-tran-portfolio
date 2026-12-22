@@ -2,12 +2,9 @@ import { safeUrl } from './admin/data-model.js';
 
 export function profilePhotoAssets(source) {
   const src=safeUrl(source,{image:true});
-  if(src==='image/1217VUTP0792.JPG')return {
-    src:'image/avatar-640.jpg',
-    srcset:'image/avatar-320.jpg 320w, image/avatar-640.jpg 640w',
-    webp:'image/avatar-320.webp 320w, image/avatar-640.webp 640w'
-  };
-  return {src,srcset:'',webp:''};
+  // Older Firestore profiles still reference the previous bundled portrait.
+  const photo=src==='image/1217VUTP0792.JPG'?'image/phat-tran.png':src;
+  return {src:photo,srcset:'',webp:''};
 }
 
 export function educationLogo(degree) {

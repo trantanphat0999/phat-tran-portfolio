@@ -22,7 +22,7 @@
       document.getElementById('public-cv-preview').removeAttribute('src');
       status.textContent='Loading official CV…';
       try{
-        const service=await import('../cv/service.js');
+        const [service,{cvFilename}]=await Promise.all([import('../cv/service.js'),import('../cv/filename.js')]);
         const cv=await service.loadOfficialCv();
         if(current.closed||token!==current.generation)return;
         if(!cv){status.textContent='The official CV has not been published yet.';return;}
@@ -47,8 +47,7 @@
         button.disabled=false;
         button.onclick=()=>{
           if(!current.result?.fits)return;
-          const name=resolved.fields.find(x=>x.key==='name')?.text||'Portfolio';
-          const url=URL.createObjectURL(current.result.blob),anchor=document.createElement('a');anchor.href=url;anchor.download=`CV_${name.replace(/[^\p{L}\p{N}_-]/gu,'_')}.pdf`;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+          const url=URL.createObjectURL(current.result.blob),anchor=document.createElement('a');anchor.href=url;anchor.download=cvFilename(resolved.fields);anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
         };
       }catch(error){
         if(current.closed||token!==current.generation)return;

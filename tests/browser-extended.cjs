@@ -6,7 +6,7 @@ const mock=fs.readFileSync(path.join(__dirname,'browser-regression.cjs'),'utf8')
  const browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.route('**/js/firebase-config.js*',r=>r.fulfill({contentType:'application/javascript',body:mock}));
- await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
+ await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
  const click=s=>page.locator(s).evaluate(e=>e.click());
  const open=async(section,action)=>{await click('#'+section+'-edit-btn');await click('#'+section+'-edit-btn-container [data-action="'+action+'"]');await page.waitForTimeout(120);};
  await click('#admin-login-trigger');await page.locator('#admin-pw-input').fill('test');await click('#admin-pw-submit');await page.waitForFunction(()=>document.body.classList.contains('admin-mode'));

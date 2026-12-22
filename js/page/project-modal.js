@@ -3,7 +3,9 @@
       history.scrollRestoration = 'manual';
     }
     window.addEventListener('load', function () {
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      const target = document.getElementById(location.hash.slice(1));
+      if (target?.matches('section')) target.scrollIntoView({behavior: 'instant'});
+      else window.scrollTo({ top: 0, behavior: 'instant' });
     });
 
     // ── Helper: open a project modal by id ───────────────────────────────

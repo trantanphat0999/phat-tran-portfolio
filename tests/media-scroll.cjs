@@ -11,7 +11,7 @@ const mock=fs.readFileSync('tests/browser-regression.cjs','utf8').match(/const m
  await page.route('**/js/firebase-config.js*',r=>r.fulfill({contentType:'application/javascript',body:mock}));
  await page.route('https://unpkg.com/**',r=>r.abort());
  await page.route('https://cdn.jsdelivr.net/npm/@emailjs/**',r=>r.abort());
- await page.goto('http://127.0.0.1:5173/',{waitUntil:'load'});
+ await page.goto('http://127.0.0.1:5173/portfolio.html',{waitUntil:'load'});
  await page.waitForFunction(()=>window._portfolioData);
  const click=s=>page.locator(s).evaluate(e=>e.click());
  const position=async ratio=>{await page.evaluate(r=>window.scrollTo({top:r*(document.documentElement.scrollHeight-innerHeight),behavior:'instant'}),ratio);await page.waitForTimeout(100);};

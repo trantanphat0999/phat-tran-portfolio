@@ -44,7 +44,7 @@ export function initWorkspace(actions){
   $('ws-content-panel').insertAdjacentHTML('beforeend','<div id="ws-content-builder" style="margin-top:24px"></div>');
   $('ws-content-panel').insertAdjacentHTML('beforeend','<div id="ws-career-library" style="margin-top:24px" hidden></div>');
   const dataGrid=$('ws-settings-panel').querySelector('.ws-settings-grid');dataGrid.id='ws-data-settings';
-  dataGrid.insertAdjacentHTML('afterbegin', '<article class="ws-card"><i class="ri-cpu-line"></i><h2>AI workflow &amp; API automation</h2><p>Add the new QA case studies and skills, and update your introduction, summary and current experience.</p><button class="ws-primary" id="ws-apply-qa-content">Apply QA content update</button><p id="ws-qa-content-status" role="status" aria-live="polite"></p></article>');
+  dataGrid.insertAdjacentHTML('afterbegin', '<article class="ws-card"><i class="ri-cpu-line"></i><h2>Quality Assurance Lead portfolio update</h2><p>Update Tran Tan Phat’s headline, leadership experience, performance and security highlights, AI case studies, and the Learning Studio link in Contact.</p><button class="ws-primary" id="ws-apply-qa-content">Apply QA content update</button><p id="ws-qa-content-status" role="status" aria-live="polite"></p></article>');
   $('ws-apply-qa-content').onclick=async()=>{
     const button=$('ws-apply-qa-content'),status=$('ws-qa-content-status');
     button.disabled=true;status.textContent='Updating QA content…';

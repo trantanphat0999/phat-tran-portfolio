@@ -9,7 +9,7 @@ const mock=fs.readFileSync(path.join(__dirname,'browser-regression.cjs'),'utf8')
   const page=await browser.newPage({viewport:{width:1460,height:960},acceptDownloads:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
   await page.route('**/js/firebase-config.js*',r=>r.fulfill({contentType:'application/javascript',body:mock}));
-  await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});
+  await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window._portfolioData);
   const click=s=>page.locator(s).click();
   const ready=()=>page.waitForFunction(()=>document.getElementById('am-cv-publish')?.disabled===false);
@@ -49,6 +49,8 @@ const mock=fs.readFileSync(path.join(__dirname,'browser-regression.cjs'),'utf8')
   assert.equal(await page.evaluate(()=>!!window.__officialCv),false);
   await page.evaluate(()=>window.__status='connected');
   const adminDownload=page.waitForEvent('download');await click('#am-cv-dl');await(await adminDownload).saveAs(path.resolve('test-results/cv-admin-official.pdf'));
+  assert.equal(await page.evaluate(()=>!!window.__officialCv),false);
+  await click('#am-cv-publish');
   await page.waitForFunction(()=>window.__docs.cv?.version===4);
   const cv=await page.evaluate(()=>window.__docs.cv);assert.ok(cv.pageCount<=2);assert.ok(cv.fields.some(f=>f.text.includes('OFFICIAL_AI_WORDING')));assert.ok(!JSON.stringify(cv).includes('PRIVATE_JD'));assert.equal(cv.autoSync,false);
   fs.writeFileSync('test-results/cv-official-fields.json',JSON.stringify(cv.fields.map(f=>f.text)));

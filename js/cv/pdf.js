@@ -177,7 +177,7 @@ export async function createCvPdf(fields,style={}) {
   }
   return {...result,effectiveStyle:effective,pageLimit:limit,fits:!limit||result.pages<=limit};
 }
-export function downloadPdf(blob,filename='CV_TranTanPhat_SeniorQA.pdf') {
+export function downloadPdf(blob,filename='CV.pdf') {
   const url=URL.createObjectURL(blob), anchor=document.createElement('a');anchor.href=url;anchor.download=filename;
   document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }

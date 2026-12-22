@@ -30,7 +30,7 @@ export const adminSignIn=async()=>(window.__user={email:'test@example.test',getI
  const errors=[];page.on('pageerror',error=>{errors.push(error.message);console.error('PAGE ERROR',error.message);});page.on('console',msg=>{if(msg.type()==='error')console.error('BROWSER',msg.text());});
  page.on('dialog',dialog=>dialog.accept());
  await page.route('**/js/firebase-config.js*',route=>route.fulfill({contentType:'application/javascript',body:mock}));
- await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});
+ await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window._portfolioData);
  const click=selector=>page.locator(selector).evaluate(element=>element.click());
  const open=async(section,action)=>{await click('#'+section+'-edit-btn');await click('#'+section+'-edit-btn-container [data-action="'+action+'"]');await page.waitForTimeout(100);};
@@ -56,7 +56,10 @@ export const adminSignIn=async()=>(window.__user={email:'test@example.test',getI
  await page.locator('[data-cv-key="summary"]').fill('DRAFT_PERSIST Trần Tấn Phát');await click('#am-cv-save-draft');await click('.am-cv-close');await click('#admin-export-cv-btn');await page.waitForSelector('#am-cv-editor [data-cv-key="summary"]',{state:'attached'});await click('#am-cv-restore-draft');await page.waitForFunction(()=>document.querySelector('[data-cv-key="summary"]').textContent.includes('DRAFT_PERSIST'));assert.equal(await page.locator('[data-cv-key="summary"]').textContent(),'DRAFT_PERSIST Trần Tấn Phát');
  await page.evaluate(()=>_cvUpdateStyle('fontSize',12.5));await page.waitForTimeout(500);await page.waitForFunction(()=>/^\d+ pages?$/.test(document.querySelector('#am-cv-page-count').textContent),{timeout:60000});const pageCount=Number((await page.locator('#am-cv-page-count').textContent()).match(/\d+/)[0]);
  const downloadPromise=page.waitForEvent('download',{timeout:60000});await page.evaluate(()=>_cvDownload());const download=await downloadPromise;await download.saveAs(path.join(dir,'cv-regression.pdf'));console.log('CV exported',pageCount,'pages');
- await click('#am-cv-publish');await page.waitForFunction(()=>!document.getElementById('am-cv-publish').disabled);assert.equal(await page.evaluate(()=>window.__docs.cv.version),4);await click('#am-cv-save-draft');await page.waitForFunction(()=>!document.getElementById('am-cv-publish').disabled);await click('.am-cv-close');
+ assert.equal(await page.evaluate(()=>window.__docs.cv),undefined);
+ await page.waitForFunction(()=>!document.getElementById('am-cv-publish').disabled);
+ await click('#am-cv-publish');await page.waitForFunction(()=>window.__docs.cv?.version===4);
+ await click('#am-cv-save-draft');await page.waitForFunction(()=>!document.getElementById('am-cv-publish').disabled);await click('.am-cv-close');
  // Public modal stacking and actual sticky navigation.
  await click('#admin-logout');await page.waitForFunction(()=>!document.body.classList.contains('admin-mode'));await page.locator('#projects').scrollIntoViewIfNeeded();await page.locator('.view-project-btn').first().evaluate(x=>x.click());await page.evaluate(()=>_lb.open('image/qrzalo.jpg','Test','Test'));await page.keyboard.press('Escape');assert.equal(await page.locator('.modal[style*="block"]').count(),1);await page.keyboard.press('Escape');assert.equal(await page.locator('.modal[style*="block"]').count(),0);
  await page.setViewportSize({width:390,height:844});await page.locator('.nav-link[data-target="projects"]').evaluate(x=>x.click());await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.waitForFunction(()=>Math.abs(document.querySelector('nav.sticky').getBoundingClientRect().top)<2,{},{timeout:10000});

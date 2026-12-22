@@ -8,7 +8,7 @@ const mock=fs.readFileSync('tests/browser-regression.cjs','utf8').match(/const m
  const page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.route('**/js/firebase-config.js*',r=>r.fulfill({contentType:'application/javascript',body:mock}));
- await page.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
+ await page.goto('http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
  const click=s=>page.locator(s).evaluate(e=>e.click());
  await page.evaluate(()=>{window.__docs.header.name='Trần Tấn Phát';window.__docs.summary.overview='SYNC_SOURCE_V1 Trần Tấn Phát';window.__docs.cv={version:2,fields:[{key:'name',text:'STALE_SNAPSHOT'}]};});
  assert.equal(await page.locator('header [data-export-cv], #copy-email-btn').count(),0);
@@ -26,7 +26,9 @@ const mock=fs.readFileSync('tests/browser-regression.cjs','utf8').match(/const m
  await page.setViewportSize({width:1440,height:1000});
  await click('#admin-login-trigger');await page.locator('#admin-pw-input').fill('test');await click('#admin-pw-submit');await page.waitForFunction(()=>document.body.classList.contains('admin-mode'));
  await click('#admin-export-cv-btn');await page.waitForFunction(()=>/^\d+ pages?$/.test(document.querySelector('#am-cv-page-count')?.textContent||''));
- await click('#am-cv-application');await page.waitForFunction(()=>!document.getElementById('am-cv-dl').disabled);
+ await click('#am-cv-application');await page.waitForFunction(()=>!document.getElementById('am-cv-dl').disabled||!document.getElementById('am-cv-fit').hidden);
+ if(await page.locator('#am-cv-apply-fit').isVisible())await click('#am-cv-apply-fit');
+ await page.waitForFunction(()=>!document.getElementById('am-cv-dl').disabled);
  assert.equal(await page.locator('#am-cv-limit').inputValue(),'2');
  await click('#am-cv-toggle-editor');
  await page.locator('[data-cv-key="summary"]').fill('REWRITE_BEFORE_SYNC');assert.equal(await page.locator('#am-cv-publish').isDisabled(),true);
@@ -39,10 +41,11 @@ const mock=fs.readFileSync('tests/browser-regression.cjs','utf8').match(/const m
  const result=await page.evaluate(async()=>{
    const m=await import('/js/cv/model.js'),pdf=await import('/js/cv/pdf.js');
    const all=await m.buildCvFields(window.__docs),selection=m.applicationSelection(all),app=m.selectedFields(all,selection);
-   const output=await pdf.createCvPdf(app,{pageLimit:2});
+   const {fitCv}=await import('/js/cv/fit.js');
+   const output=await fitCv(app,{pageLimit:2});
    async function bytes(result){return Array.from(new Uint8Array(await result.blob.arrayBuffer()));}
    const seed=(await import('/js/db-seed.js')).getSeedPortfolioData(),seedFields=await m.buildCvFields(seed);
-   const readyFields=m.selectedFields(seedFields,m.applicationSelection(seedFields)),ready=await pdf.createCvPdf(readyFields,{pageLimit:2});
+   const readyFields=m.selectedFields(seedFields,m.applicationSelection(seedFields)),ready=await fitCv(readyFields,{pageLimit:2});
    const variants=[];
    for(const limit of [1,2,3]){
      // Each fixture occupies exactly the chosen page count at readable sizing.
@@ -59,7 +62,7 @@ const mock=fs.readFileSync('tests/browser-regression.cjs','utf8').match(/const m
    stressSource.summary.overview='Senior QA engineer with automation and leadership experience. '.repeat(100);
    stressSource.experience.jobs=Array.from({length:30},(_,i)=>({...structuredClone(seed.experience.jobs[0]),_id:`stress-${i}`,description:'Delivered automation and test strategy. '.repeat(100),highlights:Array.from({length:10},(_,j)=>({_id:`h-${j}`,title:'Reduced failures by 40%',desc:'Automated QA delivery. '.repeat(100)}))}));
    const stress=await summary.createPublicCvPdf(await m.buildCvFields(stressSource),{pageLimit:4,fontSize:12.5,lineHeight:1.7});
-   return {appPages:output.pages,appFits:output.fits,bytes:await bytes(output),fields:app.map(x=>x.text),ready:{pages:ready.pages,fits:ready.fits,bytes:await bytes(ready),fields:readyFields.map(x=>x.text)},variants,long:await bytes(longPdf),oversized:await bytes(oversizedPdf),stress:{pages:stress.pages,level:stress.summaryLevel,fields:stress.fields.map(x=>x.text),bytes:await bytes(stress)}};
+   return {appPages:output.pages,appFits:output.fits,bytes:await bytes(output),fields:output.fields.map(x=>x.text),ready:{pages:ready.pages,fits:ready.fits,bytes:await bytes(ready),fields:ready.fields.map(x=>x.text)},variants,long:await bytes(longPdf),oversized:await bytes(oversizedPdf),stress:{pages:stress.pages,level:stress.summaryLevel,fields:stress.fields.map(x=>x.text),bytes:await bytes(stress)}};
  });
  fs.writeFileSync('test-results/cv-application.pdf',Buffer.from(result.bytes));fs.writeFileSync('test-results/application-fields.json',JSON.stringify(result.fields));
  fs.writeFileSync('test-results/cv-long-bullet.pdf',Buffer.from(result.long));

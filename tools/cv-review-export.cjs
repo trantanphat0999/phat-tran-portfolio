@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const fs=require('node:fs');
  try{
   const page=await browser.newPage();
   await page.route('**/*',route=>/\/(?:Commit|Write)\b|signInWithPassword|sendOobCode/.test(route.request().url())?route.abort():route.continue());
-  await page.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});
   const result=await page.evaluate(async()=>{
    const service=await import('/js/cv/service.js'),{recruiterDraft}=await import('/js/cv/recruiter.js'),{candidateFields}=await import('/js/cv/proposal.js'),{createCvPdf}=await import('/js/cv/pdf.js'),{inspectCvPdf}=await import('/js/cv/quality.js');
    const official=await service.loadOfficialCv();if(!official)throw new Error('No official CV is available.');

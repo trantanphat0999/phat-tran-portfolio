@@ -6,7 +6,7 @@ const fs=require('node:fs');
  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',route=>/\/(?:Commit|Write)\b|signInWithPassword|sendOobCode/.test(route.request().url())?route.abort():route.continue());
- await page.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await page.waitForTimeout(7000);
+ await page.goto('http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});await page.waitForTimeout(7000);
  const result=await page.evaluate(async()=>{
    const service=await import('/js/cv/service.js'),summary=await import('/js/cv/public-summary.js');
    const source=await service.loadCvSource(),resolved=await service.resolvePublicCv(source);

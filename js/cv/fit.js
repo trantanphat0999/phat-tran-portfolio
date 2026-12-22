@@ -31,3 +31,19 @@ export async function fitCv(fields, style, cancelled = () => false) {
   }
   return {...initial, fields, changes:[], originalPages:initial.pages};
 }
+
+// An explicit proposal for renderer 2. Keep identity, experience bullets,
+// metrics and custom wording; start with optional material and project overviews.
+export async function suggestCvFit(fields, style, initial, cancelled) {
+  const compact = fields.filter(field => field.custom || !field.optional).map(field =>
+    !field.custom && field.group?.startsWith('project.') && field.kind==='paragraph' &&
+    field.brief && field.brief.length < field.text.length
+      ? {...field, text:field.brief}
+      : field
+  );
+  const changes=cvChanges(fields,compact);
+  if(!changes.length||cancelled())return null;
+  const result=await createCvPdf(compact,style);
+  if(cancelled())return null;
+  return {...result,fields:compact,changes,originalPages:initial.pages};
+}

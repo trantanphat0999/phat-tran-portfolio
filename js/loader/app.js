@@ -117,9 +117,16 @@ async function readAllPortfolioDocsSafe() {
 }
 
 // ─── INIT ────────────────────────────────────────────────────
-export async function initPortfolioLoader() {
+export async function initPortfolioLoader({ localPreview = false } = {}) {
   try {
     showLoadingOverlay();
+    if (localPreview) {
+      portfolioData = getSeedPortfolioData();
+      window._portfolioData = portfolioData;
+      renderAllSections(portfolioData);
+      hideLoadingOverlay();
+      return;
+    }
     const cached=await readLocalPortfolioCache();
     if(Object.keys(cached).length)renderAllSections(cached);
     portfolioData = await readAllPortfolioDocsSafe();
@@ -354,6 +361,9 @@ function renderHeader(d) {
 // ─── SUMMARY ─────────────────────────────────────────────────
 function heroTagIcon(tag) {
   const value = String(tag || '').toLowerCase();
+  if (value.includes('leadership') || value.includes('coaching') || value.includes('mentor')) return 'ri-team-line';
+  if (value.startsWith('release')) return 'ri-task-line';
+  if (value === 'test strategy') return 'ri-file-list-3-line';
   if (value.includes('api')) return 'ri-code-s-slash-line';
   if (value.includes('performance')) return 'ri-speed-up-line';
   if (value.includes('security')) return 'ri-shield-check-line';
@@ -361,7 +371,6 @@ function heroTagIcon(tag) {
   if (value.includes('jmeter')) return 'ri-dashboard-3-line';
   if (value.includes('ai')) return 'ri-sparkling-2-line';
   if (value.includes('ci') || value.includes('cd')) return 'ri-git-branch-line';
-  if (value.includes('mentor')) return 'ri-team-line';
   return 'ri-checkbox-circle-line';
 }
 
@@ -402,7 +411,7 @@ function renderExperience(d) {
       <p class="text-gray-500 mb-2">${h(job.period)}</p>
       <div class="px-4 py-1.5 bg-primary/10 text-primary rounded-full inline-block text-sm mb-4 font-semibold">${h(job.badge)}</div>
       <h3 class="text-lg font-bold text-primary mb-2">${h(job.role)}</h3>
-      <p class="text-gray-700 mb-6 leading-relaxed text-center">${h(withDynamicExperience(job.description))}</p>
+      <p class="text-gray-700 mb-6 leading-relaxed text-left w-full">${h(withDynamicExperience(job.description)).replace(/\r?\n(?:\r?\n)+/g, '<br><br>')}</p>
       ${job.highlights ? `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full min-w-0">
           ${job.highlights.map(hl => `
@@ -610,7 +619,7 @@ function renderProjects(d) {
     fallback.innerHTML = visible.map(proj => renderProjectModalHtml(proj)).join('');
     document.body.appendChild(fallback);
   }
-  // NOTE: Modal open/close is handled entirely by event delegation in index.html
+  // NOTE: Modal open/close is handled entirely by event delegation in portfolio.html
   // (#project-modal-script). No onclick assignment needed here.
 }
 
@@ -850,7 +859,7 @@ function renderContact(d) {
   // Social links
   const socialsContainer = document.querySelector('[data-pl="contactSocials"]');
   if (socialsContainer && d.socials) {
-    // Preserve existing Zalo button so the QR click listener bound in index.html keeps working.
+    // Preserve existing Zalo button so the QR click listener bound in portfolio.html keeps working.
     const zaloBtnEl = socialsContainer.querySelector('#zalo-btn');
 
     socialsContainer.replaceChildren();
@@ -862,7 +871,7 @@ function renderContact(d) {
         if(!zaloBtnEl)button.onclick=()=>window._lb?.open('image/qrzalo.jpg','Quét mã QR để kết bạn Zalo 📱','Zalo QR Code');
         socialsContainer.appendChild(button);
       }else{
-        const anchor=document.createElement('a');anchor.href=social.url||'#';anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.setAttribute('aria-label',social.name||'Social');
+        const anchor=document.createElement('a');anchor.href=social.url||'#';anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.title=social.name||'Social';anchor.setAttribute('aria-label',social.name||'Social');
         anchor.className='w-10 h-10 flex items-center justify-center bg-primary/10 rounded-full text-primary hover:bg-primary hover:text-white transition-colors';anchor.innerHTML=renderIcon(social.name,`${social.icon||'ri-link-line'} text-xl`);socialsContainer.appendChild(anchor);
       }
     }
@@ -880,7 +889,7 @@ function h(str) {
     .replace(/>/g,'&gt;');
 }
 
-// openProjectModal is defined globally in index.html via event delegation.
+// openProjectModal is defined globally in portfolio.html via event delegation.
 // This stub ensures backward compatibility if any code calls it directly before DOM loads.
 if (typeof window.openProjectModal !== 'function') {
   window.openProjectModal = function(projectId) {

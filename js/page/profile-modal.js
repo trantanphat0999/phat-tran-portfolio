@@ -13,8 +13,8 @@
         { fieldId: 'pmf-dob', valueId: 'pmv-dob', text: 'January 19, 1999' },
         { fieldId: 'pmf-hometown', valueId: 'pmv-hometown', text: 'Binh Tan, Ho Chi Minh City, Vietnam' },
         { fieldId: 'pmf-hobbies', valueId: 'pmv-hobbies', text: 'Exploring new technologies, reading tech blogs, gaming, photography' },
-        { fieldId: 'pmf-strengths', valueId: 'pmv-strengths', text: 'Detail-oriented, fast learner, analytical mindset, strong collaborator' },
-        { fieldId: 'pmf-weaknesses', valueId: 'pmv-weaknesses', text: 'Perfectionist — sometimes spends too long perfecting edge cases' }
+        { fieldId: 'pmf-strengths', valueId: 'pmv-strengths', text: 'I pick up new tools quickly, look closely at the details, and work with others to trace problems to their source.' },
+        { fieldId: 'pmf-weaknesses', valueId: 'pmv-weaknesses', text: 'I sometimes spend too long exploring edge cases, especially when their impact is small.' }
       ];
       // ─────────────────────────────────────────────────────────────────────
 

@@ -9,11 +9,11 @@ const mock=fs.readFileSync('tests/browser-regression.cjs','utf8').match(/const m
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/js/firebase-config.js*',r=>r.fulfill({contentType:'application/javascript',body:mock}));
     await page.route('https://cdn.jsdelivr.net/npm/@emailjs/**',r=>r.abort());
-    await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/',{waitUntil:'load'});
+    await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/portfolio.html',{waitUntil:'load'});
     await page.waitForFunction(()=>window._portfolioData&&document.documentElement.classList.contains('hero-motion-active'));
     await page.waitForFunction(()=>[...document.querySelectorAll('[data-reveal]')].every(el=>el.classList.contains('is-revealed')));
     await page.locator('#avatar-img').evaluate(img=>img.decode());
-    assert.match(await page.locator('#avatar-img').evaluate(img=>img.currentSrc),/avatar-(320|640)\.webp$/);
+    assert.match(await page.locator('#avatar-img').evaluate(img=>img.currentSrc),/phat-tran\.png$/);
     assert.equal(await page.locator('.project-detail-image[src]').count(),0,'Hidden project images wait for opening');
     assert.equal(await page.evaluate(()=>!!window.AOS),false);
     assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('nav')).backdropFilter),'none');
@@ -62,11 +62,17 @@ const mock=fs.readFileSync('tests/browser-regression.cjs','utf8').match(/const m
     await page.evaluate(()=>{window.__docs.summary.overview+=' '+('Additional reviewed experience. '.repeat(60));window.dispatchEvent(new Event('focus'));});
     await page.waitForFunction(()=>window._portfolioData.summary.overview.includes('Additional reviewed experience.'));
     assert.ok(Math.abs(await page.locator('#projects').evaluate(el=>el.getBoundingClientRect().top)-readingTop)<3,'Reading anchor survives earlier section growth');
-    // An owner replacement must clear both WebP and JPEG responsive sources.
+    // A custom upload must supersede the bundled portrait.
+    await page.locator('#avatar-img').evaluate(el=>{
+      const source=document.createElement('source');
+      source.srcset=el.src;
+      el.closest('picture').prepend(source);
+      el.srcset=el.src;
+    });
     await page.evaluate(()=>{window.__docs.header.profilePhoto='image/SS1.png';window.__docs.header.avatar='image/SS1.png';window._reloadPortfolioSection('header');});
     await page.waitForFunction(()=>document.getElementById('avatar-img').getAttribute('src')==='image/SS1.png');
     assert.equal(await page.locator('#avatar-img').getAttribute('srcset'),null);
-    assert.equal(await page.locator('#avatar-img').evaluate(el=>el.closest('picture').querySelector('source').getAttribute('srcset')),null);
+    assert.equal(await page.locator('#avatar-img').evaluate(el=>el.closest('picture').querySelector('source[srcset]')),null);
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.waitForFunction(()=>!document.documentElement.classList.contains('hero-motion-active'));
     await page.locator('.nav-link[data-target="education"]').evaluate(el=>el.click());

@@ -3,7 +3,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {randomBytes,timingSafeEqual}=require('node:crypto');
 const ROOT=path.resolve(__dirname,'..');
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.ttf':'font/ttf'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.ttf':'font/ttf','.woff2':'font/woff2'};
 const failure=(message,code='invalid-request',status=400)=>Object.assign(new Error(message),{code,status});
 
 async function createAdminServer(options={}){
@@ -119,12 +119,12 @@ async function createAdminServer(options={}){
       if(apiOnly)throw failure('Not found.','not-found',404);
       if(!['GET','HEAD'].includes(req.method))throw failure('Method not allowed.','method-not-allowed',405);
       let relative;try{relative=decodeURIComponent(url.pathname);}catch{throw failure('Invalid file path.');}
-      if(relative==='/')relative='/index.html';
+      if(relative==='/')relative='/portfolio.html';
       const file=path.resolve(ROOT,`.${relative}`);
       if(!file.startsWith(ROOT+path.sep)||relative.split('/').some(part=>part.startsWith('.')||part==='node_modules'))throw failure('Forbidden file.','forbidden-file',403);
       let data;try{const real=await fs.realpath(file);if(!real.startsWith(ROOT+path.sep))throw failure('Forbidden file.','forbidden-file',403);data=await fs.readFile(real);}catch(error){if(error.status)throw error;throw failure('Not found.','not-found',404);}
       // Tell the admin page that this origin is the AI service, whatever port it runs on.
-      if(relative==='/index.html')data=Buffer.from(data.toString('utf8').replace('<head>','<head>\n<meta name="portfolio-ai-service" content="same-origin">'));
+      if(relative==='/portfolio.html')data=Buffer.from(data.toString('utf8').replace('<head>','<head>\n<meta name="portfolio-ai-service" content="same-origin">'));
       res.writeHead(200,{'Content-Type':MIME[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:data);
     }catch(error){json(res,error.status||500,{error:{code:error.code||'service-error',message:error.message||'AI service failed.'}},origin);}
   });

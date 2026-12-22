@@ -10,7 +10,7 @@ export function normalizeConfig(value={}) {
     if(!result[key]||typeof result[key]!=='object'||Array.isArray(result[key]))throw new Error(`Invalid ${key}`);
     for(const [id,label] of Object.entries(result[key]))if(['__proto__','constructor','prototype'].includes(id)||typeof label!=='string'||!label.trim()||label.length>100)throw new Error(`Invalid label: ${id}`);
   }
-  if(!['custom','senior-qa','full'].includes(result.preset)||!['en','vi'].includes(result.language)||typeof result.targetRole!=='string'||result.targetRole.length>200)throw new Error('Invalid CV preset, language or target role.');
+  if(!['custom','senior-qa','qa-lead','full'].includes(result.preset)||!['en','vi'].includes(result.language)||typeof result.targetRole!=='string'||result.targetRole.length>200)throw new Error('Invalid CV preset, language or target role.');
   return result;
 }
 export function normalizeStyle(style={}) {

@@ -40,7 +40,7 @@ export function reviewCv(fields,result,style={}) {
   if(summary&&fields.some(x=>x.key.startsWith('job.')&&x.kind==='paragraph'&&x.text.includes('specializ')))messages.push('Avoid repeating the summary in the current role; lead with actions and outcomes.');
   if(fields.some(x=>/4\+ years/i.test(x.text))&&fields.some(x=>x.kind==='date'&&/Aug 2021.*Present/i.test(x.text)))messages.push('Review the experience duration against the current date; do not update it without confirming continuous employment.');
   if(result&&!result.fits)messages.push(`Content needs ${result.pages} pages; the selected limit is ${result.pageLimit}. Choose a larger limit, select CV content or use AI to condense wording.`);
-  if(result?.pages>2)messages.push('For this Senior QA application, consider a focused 2-page CV; keep the full version as a detailed reference.');
+  if(result?.pages>2)messages.push('Consider a focused 2-page application CV. Keep the full version as a detailed reference.');
   return {words,pages:result?.pages||0,messages,format:`A4 · ${result?.effectiveStyle?.fontSize||style.fontSize||10.5} pt · line height ${result?.effectiveStyle?.lineHeight||style.lineHeight||1.2} · ${((result?.effectiveStyle?.margin||45.35)*25.4/72).toFixed(1)} mm margins · single column`};
 }
 

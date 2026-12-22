@@ -1,16 +1,18 @@
+import { cvFilename } from '../cv/filename.js';
 import {runAi,assertAiCurrent,loadAiSettings} from '../ai/service.js';
 import {activeProvider} from '../ai/settings.js';
 import {contextPicker} from './studio-ui.js';
 import { buildCvFields, applyOverrides, selectedFields, validateCvFields, applicationSelection } from '../cv/model.js';
 import { createCvPdf, downloadPdf } from '../cv/pdf.js';
-import { fitCv } from '../cv/fit.js';
+import { fitCv, suggestCvFit } from '../cv/fit.js';
 import { CvPdfPreview } from '../cv/preview.js';
 import { defaultCvStyle, loadCvSource, resolvePublicCv, reviewCv, officialCvSnapshot } from '../cv/service.js';
 import { injectCvStyles } from './cv-styles.js';
 import { clone } from './data-model.js';
 import {defaultConfig,normalizeConfig,normalizeStyle,STYLE_BOUNDS,validateIdentity} from '../cv/config.js';
 import {candidateFields,applyProposal,proposalDiff} from '../cv/proposal.js';
-import {recruiterDraft} from '../cv/recruiter.js';
+import {qaLeadDraft,recruiterDraft} from '../cv/recruiter.js';
+import {isQaPortfolioOwner,mergeQaContent} from '../qa-content-update.js';
 import {inspectCvPdf} from '../cv/quality.js';
 import {careerAiFacts,careerHealth,careerPublishIssues} from '../career/model.js';
 import {fetchOfficialPdf} from '../cv/artifact.js';
@@ -54,13 +56,18 @@ const documentSignature=()=>JSON.stringify({fields:fields(),style:renderStyle()}
 const dirty=()=>state&&JSON.stringify(draft())!==saved;
 function status(text){if($('am-cv-draft-status'))$('am-cv-draft-status').textContent=text;}
 function releasePreview(){preview?.clear();if(url)URL.revokeObjectURL(url);url=null;$('am-cv-pdf-preview')?.removeAttribute('src');if($('am-cv-open'))$('am-cv-open').hidden=true;}
-function displayPreview(){if(!url||!preview)return;preview.render($('am-cv-zoom')?.value||'fit').catch(error=>notify(error.message,'error'));}
+function displayPreview(pageNumber){
+  if(!url||!preview)return;
+  preview.render($('am-cv-zoom')?.value||'fit').then(()=>{
+    if(pageNumber)$('am-cv-pdf-preview')?.querySelectorAll('.cv-pdf-page')[pageNumber-1]?.scrollIntoView({block:'start'});
+  }).catch(error=>notify(error.message,'error'));
+}
 function actions(){
   if(!state)return;
-  const ready=!!state.pdf?.fits&&!state.pending&&!busy&&state.quality?.passed!==false;
-  $('am-cv-dl').disabled=!ready||(state.careerUnavailable&&state.officialSignature!==documentSignature());
+  const ready=!!state.pdf?.fits&&!state.pending&&!busy&&state.quality?.passed===true;
+  $('am-cv-dl').disabled=!ready;
   $('am-cv-publish').disabled=!ready||state.careerUnavailable;
-  $('am-cv-dl').textContent=state.officialSignature===documentSignature()?'Download PDF':'Save & download PDF';
+  $('am-cv-variant-export').disabled=!ready;
   for(const id of ['am-cv-rev-btn','am-cv-opt-btn','am-cv-jd-btn','am-cv-plan-btn'])$(id).disabled=!state.pdf||!!state.pending||busy;
   $('am-cv-undo').disabled=busy||!state.undo.length;
   preparationUi?.guards();
@@ -69,7 +76,10 @@ function invalidatePreview(){
   generation++;if(state){state.pdf=null;state.pending=null;state.quality=null;}
   releasePreview();if($('am-cv-fit'))$('am-cv-fit').hidden=true;
   if($('am-cv-page-count'))$('am-cv-page-count').textContent='Updating…';
+  if($('am-cv-preview-state'))$('am-cv-preview-state').textContent='UPDATING';
   if($('am-cv-preview-message')){$('am-cv-preview-message').hidden=false;$('am-cv-preview-message').textContent='Preparing a preview for your selected page count…';}
+  if($('am-cv-text-preview'))$('am-cv-text-preview').textContent='';
+  if($('am-cv-suggest-fit'))$('am-cv-suggest-fit').hidden=true;
   actions();
 }
 function close(force=false){
@@ -87,6 +97,7 @@ function restore(value){
   if(nextStyle.rendererVersion===2)normalizeStyle(nextStyle);
   validateCvFields(value.fields||state.fields);
   state.fields=value.fields||state.fields;state.overrides=value.overrides||{};state.excluded=value.excluded||[];state.concise=!!value.concise;
+  state.sourceDiff=null;
   state.style=nextStyle;state.config=nextConfig;delete state.style.locked;
   state.job=value.job||'';state.contextIds=value.contextIds||[];contextPicker($('am-cv-ai-context'),{ids:state.contextIds,onChange:ids=>{state.contextIds=ids;refreshPreparation();status('Private context selection changed.');}});
   try{state.preparation=savedPreparation(value.preparation);}catch(error){state.preparation=null;notify(error.message,'error');}
@@ -97,19 +108,58 @@ function restore(value){
 function editor(){
   const box=$('am-cv-editor');if(!box||!state)return;
   const values=applyOverrides(state.fields,state.overrides,{}),query=state.query.trim().toLowerCase();
-  const matches=field=>(!query||`${field.section} ${field.kind} ${field.key} ${field.text}`.toLowerCase().includes(query))&&(!state.fieldSection||field.section===state.fieldSection)&&(!state.fieldView||state.fieldView==='all'||(state.fieldView==='excluded')===state.excluded.includes(field.key));
+  const selected=new Set(fields().map(field=>field.key));
+  const byKey=new Map(state.fields.map(field=>[field.key,field]));
+  const matchesView=field=>{
+    if(state.fieldView==='source')return state.sourceDiff?.has(field.key)||field.custom;
+    return !state.fieldView||state.fieldView==='all'||(state.fieldView==='included')===selected.has(field.key);
+  };
+  const matches=field=>(!query||`${field.section} ${field.kind} ${field.key} ${field.text}`.toLowerCase().includes(query))&&
+    (!state.fieldSection||field.section===state.fieldSection)&&matchesView(field);
   const shown=values.filter(matches);
-  if($('am-cv-field-count'))$('am-cv-field-count').textContent=`${shown.length} / ${values.length} fields · ${values.filter(field=>!state.excluded.includes(field.key)).length} included`;
+  if($('am-cv-field-count'))$('am-cv-field-count').textContent=`${shown.length} / ${values.length} fields · ${selected.size} included`;
   if($('am-cv-section-filter')){const select=$('am-cv-section-filter');select.innerHTML='<option value="">All sections</option>'+[...new Set(values.map(field=>field.section))].map(section=>`<option value="${esc(section)}">${esc(section)}</option>`).join('');select.value=state.fieldSection||'';}
   const sections=[...new Set(values.map(field=>field.section))];
+  const fieldMarkup=field=>{
+    const diff=state.sourceDiff?.get(field.key);
+    const source=byKey.get(field.key);
+    const comparison=diff||field.custom?`<details class="cv-field-source"><summary>${diff?.removed?'Source no longer present':diff?'Compare previous CV with source':'Compare wording with source'}</summary>${diff?`<p><strong>Previous CV</strong><br>${esc(diff.previous||'New source field')}</p>`:''}<p><strong>Current source</strong><br>${esc(diff?.removed?'Unavailable':source.text||'Empty field')}</p></details>`:'';
+    return `<div class="am-cv-field ${selected.has(field.key)?'':'cv-excluded'}"><label><input type="checkbox" data-include="${esc(field.key)}" ${selected.has(field.key)?'checked':''} ${['name','role','contact.email'].includes(field.key)?'disabled':''}> ${esc(field.kind)} <small>${field.custom?'Custom wording':'Source content'}</small></label><div contenteditable="plaintext-only" role="textbox" aria-label="${esc(field.key)}" data-cv-key="${esc(field.key)}" spellcheck="false">${esc(field.text)}</div>${comparison}${field.custom&&!diff?.removed?`<button type="button" data-relink="${esc(field.key)}">Restore source text</button>`:''}${selected.has(field.key)?`<button type="button" data-view-field="${esc(field.key)}">View in PDF</button>`:''}</div>`;
+  };
   box.innerHTML=sections.map(section=>{
     const rows=shown.filter(field=>field.section===section);
     if(!rows.length)return '';
-    return `<section class="cv-section"><h3>${esc(section)} <small>${rows.length} fields</small></h3>${rows.map(field=>`<div class="am-cv-field ${state.excluded.includes(field.key)?'cv-excluded':''}"><label><input type="checkbox" data-include="${esc(field.key)}" ${state.excluded.includes(field.key)?'':'checked'} ${['name','role','contact.email'].includes(field.key)?'disabled':''}> ${esc(field.kind)} <small>${field.custom?'Custom wording':'Source content'}</small></label><div contenteditable="plaintext-only" role="textbox" aria-label="${esc(field.key)}" data-cv-key="${esc(field.key)}" spellcheck="false">${esc(field.text)}</div>${field.custom?`<button type="button" data-relink="${esc(field.key)}">Restore source text</button>`:''}</div>`).join('')}</section>`;
+    const groups=new Map();
+    for(const field of rows){
+      const key=field.group||'';
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(field);
+    }
+    return `<section class="cv-section"><h3>${esc(section)} <small>${rows.length} fields</small></h3>${[...groups].map(([group,items])=>{
+      const title=group&&values.find(field=>field.group===group&&field.kind==='itemTitle');
+      const header=title?`<div class="cv-content-group"><h4>${esc(title.text)}</h4><button type="button" data-toggle-group="${esc(group)}" data-exclude-group="${selected.has(title.key)}">${selected.has(title.key)?'Exclude group':'Include group'}</button></div>`:'';
+      return header+items.map(fieldMarkup).join('');
+    }).join('')}</section>`;
   }).join('')||'<p>No matching CV fields.</p>';
-  box.onchange=event=>{const key=event.target.dataset.include;if(!key||busy)return;remember();state.excluded=state.excluded.filter(value=>value!==key);if(!event.target.checked)state.excluded.push(key);editor();box.querySelector(`[data-include="${CSS.escape(key)}"]`)?.focus({preventScroll:true});change();};
+  box.onchange=event=>{const key=event.target.dataset.include;if(!key||busy)return;remember();const field=byKey.get(key);const owner=field?.group&&values.find(value=>value.group===field.group&&value.kind==='itemTitle');state.excluded=state.excluded.filter(value=>value!==key&&!(event.target.checked&&value===owner?.key));if(!event.target.checked)state.excluded.push(key);editor();box.querySelector(`[data-include="${CSS.escape(key)}"]`)?.focus({preventScroll:true});change();};
   box.oninput=event=>{const element=event.target.closest('[data-cv-key]');if(!element)return;remember();state.overrides[element.dataset.cvKey]=element.innerText;change('Unsaved wording changes',600);};
-  box.onclick=event=>{const button=event.target.closest('[data-relink]');if(!button||busy)return;remember();delete state.overrides[button.dataset.relink];editor();change();};
+  box.onclick=event=>{
+    const button=event.target.closest('[data-relink],[data-toggle-group],[data-view-field]');if(!button||busy)return;
+    if(button.dataset.viewField){
+      const destination=state.quality?.fieldPages[button.dataset.viewField];
+      if(destination)tab('format',destination);
+      else notify('This field has no location in the current PDF. Wait for the preview or check its wording.');
+      return;
+    }
+    remember();
+    if(button.dataset.relink)delete state.overrides[button.dataset.relink];
+    else{
+      const items=new Set(values.filter(field=>field.group===button.dataset.toggleGroup).map(field=>field.key));
+      state.excluded=state.excluded.filter(key=>!items.has(key));
+      if(button.dataset.excludeGroup==='true')state.excluded.push(...items);
+    }
+    editor();change();
+  };
 }
 function syncControls(){
   for(const [key,id] of [['fontSize','font-size'],['lineHeight','line-height']]){$(`am-cv-${id}`).value=state.style[key];$(`am-cv-${id}-value`).textContent=Number(state.style[key]).toFixed(key==='fontSize'?1:2);}
@@ -121,55 +171,67 @@ function syncControls(){
 function showChanges(result){
   const box=$('am-cv-fit');box.hidden=!result.changes.length;
   if(!result.changes.length)return;
-  box.innerHTML=`<div class="cv-fit-title"><strong>Review fit: ${result.originalPages} → ${result.pages} pages</strong><span>${result.changes.length} changes</span></div><p>The PDF shows a fitted proposal. Apply these changes before saving. Your original wording remains available with Undo.</p><details><summary>See shortened and excluded content</summary>${result.changes.map(item=>`<article><b>${esc(item.section)} · ${esc(item.action)}</b><p>${esc(item.before)}</p>${item.after?`<p class="cv-after">${esc(item.after)}</p>`:'<small>Excluded from this CV only</small>'}</article>`).join('')}</details><button id="am-cv-apply-fit" class="cv-primary">Apply fitted version</button>`;
+  box.innerHTML=`<div class="cv-fit-title"><strong>Review fit: ${result.originalPages} → ${result.pages} pages</strong><span>${result.changes.length} changes</span></div><p>The PDF shows a proposal. Apply it to update this draft, or keep the current wording.</p><details><summary>See shortened and excluded content</summary>${result.changes.map(item=>`<article><b>${esc(item.section)} · ${esc(item.action)}</b><p>${esc(item.before)}</p>${item.after?`<p class="cv-after">${esc(item.after)}</p>`:'<small>Excluded from this CV only</small>'}<p><small>${item.after?'Uses the shorter source wording.':'Frees space for higher-priority content.'} Source field: ${esc(item.key)}</small></p></article>`).join('')}</details><button id="am-cv-apply-fit" class="cv-primary">Apply fitted version</button> <button id="am-cv-dismiss-fit">Keep current wording</button>`;
+  $('am-cv-dismiss-fit').hidden=renderStyle().rendererVersion!==2;
+  $('am-cv-dismiss-fit').onclick=()=>{invalidatePreview();renderPdf();};
   $('am-cv-apply-fit').onclick=()=>{
     if(!state?.pending||busy)return;
     remember();const included=new Set(result.fields.map(field=>field.key));
     state.excluded=state.fields.filter(field=>!included.has(field.key)).map(field=>field.key);
     result.fields.forEach(field=>{const original=state.fields.find(value=>value.key===field.key);if(original&&field.text!==original.text)state.overrides[field.key]=field.text;});
     state.concise=false;state.style={...state.style,...result.effectiveStyle};delete state.style.locked;
-    state.pending=null;editor();syncControls();change('Fitted version applied. Save official CV to update public download.');
+    state.pending=null;editor();syncControls();change('Fitted version applied. Publish the official CV to update the public download.');
   };
 }
-async function renderPdf(){
+async function renderPdf({suggest=false}={}){
   if(!state)return;
   const current=state,token=++generation,input=validateCvFields(fields()),style=clone(renderStyle());
   state.pdf=null;state.pending=null;actions();releasePreview();
   $('am-cv-page-count').textContent='Fitting…';$('am-cv-preview-message').hidden=false;
+  $('am-cv-suggest-fit').hidden=true;
   $('am-cv-preview-message').textContent=style.pageLimit?`Fitting selected content to at most ${style.pageLimit} pages…`:'Generating full CV…';
   try{
-    const result=state.officialArtifact&&state.officialSignature===documentSignature()?{blob:await fetchOfficialPdf(state.officialArtifact),pages:state.officialPages,pageLimit:style.pageLimit,fits:true,fields:input,changes:[],originalPages:state.officialPages,effectiveStyle:style}:await fitCv(input,style,()=>token!==generation||state!==current);
+    const obsolete=()=>token!==generation||state!==current;
+    let result=state.officialArtifact&&state.officialSignature===documentSignature()?{blob:await fetchOfficialPdf(state.officialArtifact),pages:state.officialPages,pageLimit:style.pageLimit,fits:true,fields:input,changes:[],originalPages:state.officialPages,effectiveStyle:style}:await fitCv(input,style,obsolete);
     if(!result||token!==generation||state!==current)return;
-    state.pdf=result;state.pending=result.changes.length?result:null;
-    if(style.rendererVersion===2){
-      validateIdentity(result.fields);state.quality=await inspectCvPdf(result.blob,result.fields,style);
-      if(token!==generation||state!==current)return;
+    if(suggest&&!result.fits){
+      const proposal=await suggestCvFit(input,style,result,obsolete);
+      if(obsolete())return;
+      if(proposal)result=proposal;
+      else notify('No optional fields or shorter project descriptions are available. Choose content or use an AI suggestion.');
     }
+    if(style.rendererVersion===2)validateIdentity(result.fields);
+    const inspection=await inspectCvPdf(result.blob,result.fields,result.effectiveStyle);
+    if(token!==generation||state!==current)return;
+    state.pdf=result;state.pending=result.changes.length?result:null;state.quality=inspection;
     $('am-cv-page-count').textContent=`${result.pages} page${result.pages===1?'':'s'}`;
     const review=reviewCv(result.fields,result,style);
-    $('am-cv-analysis').textContent=[review.format,`${review.words} words · ${result.fields.length} included fields`,...review.messages,...(state.quality?.issues||[])].join('\n\n');
+    $('am-cv-analysis').textContent=[review.format,`${review.words} words · ${result.fields.length} included fields`,...review.messages,...inspection.issues,...inspection.layoutNotes].join('\n\n');
+    $('am-cv-text-preview').textContent=inspection.pageDetails.map(page=>`Page ${page.number}\n\n${page.text}`).join('\n\n');
     if(state.career)$('am-cv-analysis').textContent+=`\n\nCareer facts: ${careerHealth(state.career).length} review items. Imported facts stay unverified until reviewed.`;
     $('am-cv-preview-state').textContent=state.quality?.passed===false?'PDF CHECK FAILED':result.changes.length?'FIT PROPOSAL':result.fits?'VERIFIED PDF':'NEEDS SHORTENING';
     showChanges(result);
-    if(result.fits){
-      url=URL.createObjectURL(result.blob);$('am-cv-preview-message').hidden=true;
-      $('am-cv-open').href=url;$('am-cv-open').hidden=false;
-      try{await preview.load(result.blob);}catch(error){if(token===generation&&state===current){$('am-cv-preview-message').hidden=false;$('am-cv-preview-message').textContent='Inline preview could not load. Use Open PDF to review the exact exported document.';}}
-      if(token!==generation||state!==current)return;
-    }else{
-      $('am-cv-preview-message').textContent=`The selected wording still needs ${result.pages} pages. The ${result.pageLimit}-page preview is not ready. Shorten custom text with AI or edit your selection; no content has been cropped.`;
+    url=URL.createObjectURL(result.blob);
+    $('am-cv-open').href=url;$('am-cv-open').hidden=false;
+    $('am-cv-preview-message').hidden=result.fits;
+    $('am-cv-suggest-fit').hidden=result.fits||!!state.pending||style.rendererVersion!==2;
+    if(!result.fits){
+      const firstOverflow=inspection.pageDetails[result.pageLimit];
+      $('am-cv-preview-message').textContent=`This draft uses ${result.pages} pages (target: ${result.pageLimit}). Extra content starts on page ${result.pageLimit+1}${firstOverflow?.opening ? ` with “${firstOverflow.opening}”` : ''}. Review the full preview, then shorten or change the selection.`;
     }
+    try{await preview.load(result.blob);}catch(error){if(token===generation&&state===current){$('am-cv-preview-message').hidden=false;$('am-cv-preview-message').textContent='Inline preview could not load. Use Open PDF to review the exact exported document.';}}
+    if(token!==generation||state!==current)return;
     actions();
   }catch(error){if(token===generation&&state===current){$('am-cv-page-count').textContent='Unavailable';$('am-cv-preview-message').textContent=error.message;notify(error.message,'error');actions();}}
 }
-function tab(name){
+function tab(name,pageNumber){
   $('am-cv-overlay').dataset.step=name;
   $('am-cv-editor-tools').hidden=name!=='content';
   $('am-cv-toggle-editor').setAttribute('aria-pressed',String(name==='content'));
   document.querySelectorAll('[data-cv-tab]').forEach(button=>{const selected=button.dataset.cvTab===name;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;});
   document.querySelectorAll('[data-cv-panel]').forEach(panel=>panel.hidden=panel.dataset.cvPanel!==name);
   if(name==='content'){$('am-cv-editor').hidden=false;$('am-cv-pdf-preview').hidden=true;$('am-cv-preview-message').hidden=true;}
-  else{$('am-cv-editor').hidden=true;$('am-cv-pdf-preview').hidden=false;$('am-cv-preview-message').hidden=!!state?.pdf?.fits;displayPreview();}
+  else{$('am-cv-editor').hidden=true;$('am-cv-pdf-preview').hidden=false;$('am-cv-preview-message').hidden=!!state?.pdf?.fits;displayPreview(pageNumber);}
 }
 function configEditor(){
   const host=$('am-cv-order');if(!host||!state)return;
@@ -189,19 +251,19 @@ function configEditor(){
 function controls(){return `
   <nav class="cv-tabs" role="tablist" aria-label="CV tools">${[['content','Content'],['format','Layout'],['ai','AI assist'],['publish','Review']].map(([key,label],index)=>`<button data-cv-tab="${key}" role="tab" aria-selected="${key==='format'}"><small>${index+1}</small>${label}</button>`).join('')}</nav>
   <section data-cv-panel="content" hidden><div class="cv-step-heading"><span>STEP 1 OF 4</span><h3>Choose your content</h3><p>Select the fields to include and edit their wording in the document.</p></div><label class="am-cv-control"><span>Find a field</span><input id="am-cv-search" type="search" placeholder="Search wording or section"></label><p>Toggle fields and edit wording on the left. Portfolio content is preserved.</p><button id="am-cv-application">Select application essentials</button><button id="am-cv-reset">Reset to current portfolio</button><button id="am-cv-refresh-source">Refresh source content</button><div class="cv-inline-actions"><button data-cv-go="format">Next: layout</button></div></section>
-  <section data-cv-panel="format"><div class="cv-step-heading"><span>STEP 2 OF 4</span><h3>Make it easy to read</h3><p>Start with the recommended layout, then adjust the essentials.</p></div><button id="am-cv-recruiter">Use Senior QA preset</button><p>A focused layout for Senior QA roles. Review the suggested wording before saving.</p><section class="cv-control-block"><label class="am-cv-control"><span>Page target</span><select id="am-cv-limit"><option value="0">Full CV · all selected content</option><option value="1">1 page</option><option value="2">2 pages · recommended</option><option value="3">3 pages</option><option value="4">4 pages</option></select></label><p>If the content is too long, review a fitted proposal before applying.</p></section><h3>Typography</h3><label class="am-cv-control"><span>Font</span><select id="am-cv-font"><option value="Roboto">Roboto · sans serif</option><option value="NotoSerif">Noto Serif</option></select></label><label class="am-cv-control"><span>Body size <b id="am-cv-font-size-value"></b></span><input id="am-cv-font-size" type="range" min="10" max="12.5" step="0.1"></label><label class="am-cv-control"><span>Line height <b id="am-cv-line-height-value"></b></span><input id="am-cv-line-height" type="range" min="1.12" max="1.7" step="0.01"></label><label class="am-cv-control"><span>Page margins (pt)</span><input id="am-cv-margin" type="number" min="${STYLE_BOUNDS.margin[0]}" max="${STYLE_BOUNDS.margin[1]}" step="0.1"></label><details class="cv-advanced"><summary>Advanced layout</summary>${['sectionSpacing','itemSpacing','bulletSpacing'].map(key=>`<label class="am-cv-control"><span>${({margin:'Margins (pt)',sectionSpacing:'Section spacing',itemSpacing:'Item spacing',bulletSpacing:'Bullet spacing'})[key]}</span><input id="am-cv-${key}" type="number" min="${STYLE_BOUNDS[key][0]}" max="${STYLE_BOUNDS[key][1]}" step="0.1"></label>`).join('')}<label class="am-cv-control"><span>Header alignment</span><select id="am-cv-headerAlignment"><option value="center">Center</option><option value="left">Left</option></select></label><label class="am-cv-control"><span>Dates</span><select id="am-cv-datePlacement"><option value="stacked">Separate line</option><option value="inline">Beside title</option></select></label><details><summary>Section and item order</summary><div id="am-cv-order"></div></details>${['linkedin','github'].map(key=>`<label class="am-cv-control"><span>${key} display label</span><input id="am-cv-label-${key}" maxlength="100" placeholder="Full URL"></label>`).join('')}</details><button data-cv-go="publish">Next: review & publish</button></section>
+  <section data-cv-panel="format"><div class="cv-step-heading"><span>STEP 2 OF 4</span><h3>Make it easy to read</h3><p>Start with the recommended layout, then adjust the essentials.</p></div><label class="am-cv-control"><span>QA Lead focus</span><select id="am-cv-lead-focus"><option value="lead">Leadership &amp; delivery</option><option value="automation">API automation &amp; CI/CD</option><option value="validation">Performance &amp; security</option></select></label><button id="am-cv-lead-preset">Use Quality Assurance Lead preset</button><p><button id="am-cv-recruiter">Use Senior QA preset</button></p><section class="cv-control-block"><label class="am-cv-control"><span>Page target</span><select id="am-cv-limit"><option value="0">Full CV · all selected content</option><option value="1">1 page</option><option value="2">2 pages · recommended</option><option value="3">3 pages</option><option value="4">4 pages</option></select></label><p>If the content is too long, review a fitted proposal before applying.</p></section><h3>Typography</h3><label class="am-cv-control"><span>Font</span><select id="am-cv-font"><option value="Roboto">Roboto · sans serif</option><option value="NotoSerif">Noto Serif</option></select></label><label class="am-cv-control"><span>Body size <b id="am-cv-font-size-value"></b></span><input id="am-cv-font-size" type="range" min="10" max="12.5" step="0.1"></label><label class="am-cv-control"><span>Line height <b id="am-cv-line-height-value"></b></span><input id="am-cv-line-height" type="range" min="1.12" max="1.7" step="0.01"></label><label class="am-cv-control"><span>Page margins (pt)</span><input id="am-cv-margin" type="number" min="${STYLE_BOUNDS.margin[0]}" max="${STYLE_BOUNDS.margin[1]}" step="0.1"></label><details class="cv-advanced"><summary>Advanced layout</summary>${['sectionSpacing','itemSpacing','bulletSpacing'].map(key=>`<label class="am-cv-control"><span>${({margin:'Margins (pt)',sectionSpacing:'Section spacing',itemSpacing:'Item spacing',bulletSpacing:'Bullet spacing'})[key]}</span><input id="am-cv-${key}" type="number" min="${STYLE_BOUNDS[key][0]}" max="${STYLE_BOUNDS[key][1]}" step="0.1"></label>`).join('')}<label class="am-cv-control"><span>Header alignment</span><select id="am-cv-headerAlignment"><option value="center">Center</option><option value="left">Left</option></select></label><label class="am-cv-control"><span>Dates</span><select id="am-cv-datePlacement"><option value="stacked">Separate line</option><option value="inline">Beside title</option></select></label><details><summary>Section and item order</summary><div id="am-cv-order"></div></details>${['linkedin','github'].map(key=>`<label class="am-cv-control"><span>${key} display label</span><input id="am-cv-label-${key}" maxlength="100" placeholder="Full URL"></label>`).join('')}</details><button data-cv-go="publish">Next: review & publish</button></section>
   <section data-cv-panel="ai" hidden><div class="cv-step-heading"><span>STEP 3 OF 4</span><h3>Tailor to a role</h3><p>AI proposes changes. You choose what to apply.</p></div><label class="am-cv-control"><span>Job description · private</span><textarea id="am-cv-job" rows="7" placeholder="Paste the JD to review evidence and improve wording"></textarea></label><p>Review offers guidance. Optimize proposes wording changes for you to approve.</p><div id="am-cv-provider" class="studio-status"></div><div id="am-cv-ai-context"></div><button id="am-cv-jd-btn">Analyze JD evidence</button><button id="am-cv-rev-btn">Review CV against JD</button><button id="am-cv-opt-btn">Optimize wording</button><button id="am-cv-cancel-ai" hidden>Cancel AI request</button><div id="am-cv-ai-out" role="status" aria-live="polite"></div><section class="cv-control-block"><h3>Plan with AI</h3><label class="am-cv-control"><span>Your instructions</span><textarea id="am-cv-plan-instructions" rows="3" placeholder="Prioritize API automation, shorten internship, keep 2 pages and at least 10.5 pt"></textarea></label><button id="am-cv-plan-btn">Plan content & layout</button><p>Review a measured PDF candidate and select changes before applying.</p><div id="am-cv-plan-output" aria-live="polite"></div></section></section>
-  <section data-cv-panel="publish" hidden><div class="cv-step-heading"><span>STEP 4 OF 4</span><h3>Review before publishing</h3><p>Check the PDF and the notes below. Save official CV updates the public download.</p></div><div id="am-cv-analysis" role="status"></div><details class="cv-advanced"><summary>Private versions</summary><section class="cv-control-block"><h3>Private CV variants</h3><label class="am-cv-control"><span>Name</span><input id="am-cv-variant-name" maxlength="100" placeholder="Senior QA — API automation"></label><button id="am-cv-variant-save">Save private variant</button><select id="am-cv-variants" aria-label="Saved CV variants"><option value="">Select variant</option></select><button id="am-cv-variant-load">Load variant</button><button id="am-cv-variant-export">Download draft PDF</button><button id="am-cv-variant-delete">Delete variant</button><p>Private variants preserve the JD and config. Save official CV to use the current variant for public downloads.</p></section></details><details class="cv-advanced"><summary>Published versions & rollback</summary><section class="cv-control-block"><h3>Official release history</h3><p>Published PDFs retain their exact bytes when the renderer changes. Rollback activates a previous verified file.</p><button id="am-cv-history-refresh">Refresh history</button><div id="am-cv-history"></div></section></details></section>
+  <section data-cv-panel="publish" hidden><div class="cv-step-heading"><span>STEP 4 OF 4</span><h3>Review before publishing</h3><p>Check the PDF and the notes below. Publishing the official CV replaces the public download.</p></div><div id="am-cv-analysis" role="status"></div><details class="cv-advanced"><summary>Extracted PDF text</summary><pre id="am-cv-text-preview" tabindex="0"></pre></details><details class="cv-advanced"><summary>Private versions</summary><section class="cv-control-block"><h3>Private CV variants</h3><label class="am-cv-control"><span>Name</span><input id="am-cv-variant-name" maxlength="100" placeholder="Senior QA — API automation"></label><button id="am-cv-variant-save">Save private variant</button><select id="am-cv-variants" aria-label="Saved CV variants"><option value="">Select variant</option></select><button id="am-cv-variant-load">Load variant</button><button id="am-cv-variant-export">Download draft PDF</button><button id="am-cv-variant-delete">Delete variant</button><p>Private variants preserve the JD and config. Publish the official CV to use this variant for public downloads.</p></section></details><details class="cv-advanced"><summary>Published versions & rollback</summary><section class="cv-control-block"><h3>Official release history</h3><p>Published PDFs retain their exact bytes when the renderer changes. Rollback activates a previous verified file.</p><button id="am-cv-history-refresh">Refresh history</button><div id="am-cv-history"></div></section></details></section>
   <section class="cv-control-block cv-draft-actions"><h3>Draft recovery</h3><button id="am-cv-save-draft">Save draft</button><button id="am-cv-restore-draft">Restore saved draft</button></section>`;}
 
 export async function openCVExportModal(){
   window._adminSelectCv?.();
   if($('am-cv-overlay')){displayPreview();return;}injectCvStyles();
   const host=$('ws-cv-panel');if(!host)throw new Error('Open Admin workspace before CV Studio.');
-  host.insertAdjacentHTML('beforeend',`<section id="am-cv-overlay" class="cv-workspace-page" aria-label="CV Studio"><div class="am-cv-modal"><header class="cv-studio-header"><div><span class="cv-eyebrow">PORTFOLIO / CV STUDIO</span><h2>Build your next CV.</h2><p>Edit content, choose a layout, then review and publish.</p></div><button id="am-cv-close" aria-label="Leave CV Studio">← Overview</button></header><div class="cv-studio-toolbar"><div><span id="am-cv-target">Target: 2 pages</span><span id="am-cv-preview-state">LOADING</span><strong id="am-cv-page-count" class="cv-page-count">Loading...</strong></div><div><label class="cv-zoom-control">Zoom <select id="am-cv-zoom" aria-label="PDF preview zoom"><option value="fit">Fit width</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select></label><button id="am-cv-inspector-toggle">Hide tools</button><button id="am-cv-toggle-editor">Edit content / preview</button><button id="am-cv-undo" disabled>Undo</button><a id="am-cv-open" hidden target="_blank" rel="noopener">Open PDF ↗</a></div></div><div id="am-cv-access-notice" role="status" hidden></div><div class="am-cv-body"><div class="cv-preview-column"><div id="am-cv-source-warning" hidden><span>Portfolio changed. Your CV wording has been preserved.</span><button id="am-cv-review-source">Review current source</button></div><div id="am-cv-fit" hidden></div><div id="am-cv-left"><div id="am-cv-preview-message" role="status">Loading CV…</div><div id="am-cv-pdf-preview" role="region" aria-label="CV PDF preview"></div><div id="am-cv-editor" hidden></div></div></div><aside class="am-cv-tools">${controls()}</aside></div><footer class="cv-studio-footer"><div><strong id="am-cv-draft-status">Loading official CV…</strong><p>Only saved official changes update the public download.</p></div><div><button class="am-cv-close">Close draft</button><button id="am-cv-publish" disabled>Save official CV</button><button id="am-cv-dl" disabled>Save & download PDF</button></div></footer></div></section>`);
-  $('am-cv-editor').insertAdjacentHTML('beforebegin',`<div id="am-cv-editor-tools" hidden><div class="cv-editor-filters"><input id="am-cv-editor-search" type="search" placeholder="Find wording or a field…" aria-label="Search CV items"><select id="am-cv-section-filter" aria-label="Filter CV section"><option value="">All sections</option></select><select id="am-cv-field-view" aria-label="Filter CV inclusion"><option value="all">All fields</option><option value="included">Included</option><option value="excluded">Excluded</option></select><button id="am-cv-clear-filters">Clear filters</button></div><span id="am-cv-field-count" role="status" aria-live="polite"></span></div>`);
+  host.insertAdjacentHTML('beforeend',`<section id="am-cv-overlay" class="cv-workspace-page" aria-label="CV Studio"><div class="am-cv-modal"><header class="cv-studio-header"><div><span class="cv-eyebrow">PORTFOLIO / CV STUDIO</span><h2>Build your next CV.</h2><p>Edit content, choose a layout, then review and publish.</p></div><button id="am-cv-close" aria-label="Leave CV Studio">← Overview</button></header><div class="cv-studio-toolbar"><div><span id="am-cv-target">Target: 2 pages</span><span id="am-cv-preview-state">LOADING</span><strong id="am-cv-page-count" class="cv-page-count">Loading...</strong></div><div><label class="cv-zoom-control">Zoom <select id="am-cv-zoom" aria-label="PDF preview zoom"><option value="fit">Fit width</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select></label><button id="am-cv-inspector-toggle">Hide tools</button><button id="am-cv-toggle-editor">Edit content / preview</button><button id="am-cv-undo" disabled>Undo</button><a id="am-cv-open" hidden target="_blank" rel="noopener">Open PDF ↗</a></div></div><div id="am-cv-access-notice" role="status" hidden></div><div class="am-cv-body"><div class="cv-preview-column"><div id="am-cv-source-warning" hidden><span>Portfolio changed. Your CV wording has been preserved.</span><button id="am-cv-review-source">Review current source</button></div><div id="am-cv-fit" hidden></div><div id="am-cv-left"><div id="am-cv-preview-message" role="status">Loading CV…</div><button id="am-cv-suggest-fit" hidden type="button">Suggest cuts</button><div id="am-cv-pdf-preview" role="region" aria-label="CV PDF preview"></div><div id="am-cv-editor" hidden></div></div></div><aside class="am-cv-tools">${controls()}</aside></div><footer class="cv-studio-footer"><div><strong id="am-cv-draft-status">Loading official CV…</strong><p>Only saved official changes update the public download.</p></div><div><button class="am-cv-close">Close draft</button><button id="am-cv-publish" disabled>Publish official CV</button><button id="am-cv-dl" disabled>Download draft PDF</button></div></footer></div></section>`);
+  $('am-cv-editor').insertAdjacentHTML('beforebegin',`<div id="am-cv-editor-tools" hidden><div class="cv-editor-filters"><input id="am-cv-editor-search" type="search" placeholder="Find wording or a field…" aria-label="Search CV items"><select id="am-cv-section-filter" aria-label="Filter CV section"><option value="">All sections</option></select><select id="am-cv-field-view" aria-label="Filter CV inclusion"><option value="all">All fields</option><option value="included">Included</option><option value="excluded">Excluded</option><option value="source">Source differences</option></select><button id="am-cv-clear-filters">Clear filters</button></div><span id="am-cv-field-count" role="status" aria-live="polite"></span></div>`);
   accessIssues.clear();const token=++generation;preview=new CvPdfPreview($('am-cv-pdf-preview'));
-  $('am-cv-zoom').onchange=displayPreview;
+  $('am-cv-zoom').onchange=()=>displayPreview();
   $('am-cv-inspector-toggle').setAttribute('aria-expanded','true');
   $('am-cv-inspector-toggle').onclick=()=>{const hidden=$('am-cv-overlay').classList.toggle('cv-inspector-hidden');$('am-cv-inspector-toggle').textContent=hidden?'Show tools':'Hide tools';$('am-cv-inspector-toggle').setAttribute('aria-expanded',String(!hidden));displayPreview();};
   $('am-cv-close').onclick=()=>window._adminNavigate?.('overview');document.querySelector('.am-cv-close').onclick=()=>close();
@@ -237,9 +299,11 @@ export async function openCVExportModal(){
     for(const key of ['margin','sectionSpacing','itemSpacing','bulletSpacing','headerAlignment','datePlacement'])$(`am-cv-${key}`).onchange=event=>window._cvUpdateStyle(key,event.target.value);
     for(const key of ['linkedin','github'])$(`am-cv-label-${key}`).onchange=event=>{if(busy)return;remember();if(event.target.value.trim())state.config.contactLabels[`contact.${key}`]=event.target.value.trim();else delete state.config.contactLabels[`contact.${key}`];state.style.rendererVersion=2;change('Contact label updated');};
     $('am-cv-recruiter').onclick=()=>{if(busy)return;const next=recruiterDraft(draft());remember();restore(next);status('Senior QA preset applied. Review wording, evidence and PDF; Undo is available.');};
+    $('am-cv-lead-preset').onclick=applyLeadPreset;
+    $('am-cv-suggest-fit').onclick=()=>{clearTimeout(timer);renderPdf({suggest:true});};
     $('am-cv-plan-btn').onclick=planCv;
     $('am-cv-variant-save').onclick=()=>variantAction('save');$('am-cv-variant-load').onclick=()=>variantAction('load');$('am-cv-variant-delete').onclick=()=>variantAction('delete');
-    $('am-cv-variant-export').onclick=()=>{if(!busy&&state.pdf?.fits&&!state.pending&&state.quality?.passed!==false)downloadPdf(state.pdf.blob,'CV_Private_Draft.pdf');};
+    $('am-cv-variant-export').onclick=window._cvDownload;
     await loadVariants().catch(error=>accessNotice('Private versions',error));
     $('am-cv-history-refresh').onclick=()=>loadReleaseHistory().catch(error=>notify(error.message,'error'));await loadReleaseHistory().catch(error=>{$('am-cv-history').textContent='Release history could not load.';accessNotice('Release history',error);});
     $('am-cv-job').oninput=event=>{state.job=event.target.value;status('Unsaved private JD');refreshPreparation();actions();};
@@ -258,7 +322,7 @@ export async function openCVExportModal(){
       if(busy||dirty()&&!confirm('Replace unsaved changes with the saved draft?'))return;
       try{let local;try{local=JSON.parse(localStorage.getItem(KEY)||'null');}catch{}const remote=await api.readCvDraft().catch(()=>null);if(!state)return;if(remote)state.cloudDraftRevision=remote._revision||0;const value=local&&(!remote||local.savedAt>remote.savedAt)?local:remote;if(!value)throw new Error('No saved draft is available.');remember();restore({...value,baseCvRevision:state.baseCvRevision});}catch(error){notify(error.message,'error');}
     };
-    $('am-cv-dl').onclick=window._cvDownload;$('am-cv-publish').onclick=()=>publish(false);
+    $('am-cv-dl').onclick=window._cvDownload;$('am-cv-publish').onclick=()=>{if(confirm('Publish this CV and replace the public download?'))publish();};
     const aiSettings=await loadAiSettings().catch(error=>{accessNotice('AI settings',error);return null;});if(!state)return;state.contextIds=aiSettings?.defaultContextIds||[];const provider=activeProvider(aiSettings);$('am-cv-provider').textContent=`${provider.label} / ${provider.config.model||'Select model in Settings'} / ${provider.ready?'Ready':'Needs connection test'}`;await contextPicker($('am-cv-ai-context'),{ids:state.contextIds,onChange:ids=>{state.contextIds=ids;refreshPreparation();status('Unsaved private context selection');}});
     saved=JSON.stringify(draft());
     $('am-cv-jd-btn').onclick=()=>ai('jd');
@@ -273,11 +337,46 @@ export async function openCVExportModal(){
     await renderPdf();
   }catch(error){if(token!==generation)return;notify(error.message,'error');$('am-cv-preview-message').textContent='CV could not load. '+friendlyError(error);$('am-cv-preview-state').textContent='UNAVAILABLE';accessNotice('CV Studio',error);status('CV unavailable. Close and retry.');}
 }
+async function applyLeadPreset(){
+  if(!state||busy)return;
+  const current=state,focus=$('am-cv-lead-focus').value;
+  busy=true;actions();lock(true);
+  try{
+    const source=await loadCvSource();
+    const useLocalQaDraft=isQaPortfolioOwner(source.header)&&source.header.title!=='Quality Assurance Lead';
+    const input=useLocalQaDraft?mergeQaContent(source):source;
+    if(state!==current)return;
+    if(state.career)input['career-data']=state.career;
+    const linked=await buildCvFields(input);
+    if(state!==current)return;
+    const next=qaLeadDraft({...draft(),fields:linked},focus);
+    const before=fields();
+    remember();restore(next);
+    updateSourceDiff(before,linked);
+    editor();
+    status(useLocalQaDraft?'QA Lead preset applied with local portfolio updates. Review source changes and download the private draft.':'QA Lead preset applied. Review source changes and download the private draft.');
+  }catch(error){notify(error.message,'error');}
+  finally{if(state===current){busy=false;lock(false);actions();}}
+}
+
+function updateSourceDiff(before,fresh){
+  const originals=new Map(before.map(field=>[field.key,field.text]));
+  const incoming=new Map(fresh.map(field=>[field.key,field.text]));
+  state.sourceDiff=new Map();
+  for(const [key,previous] of originals){
+    if(incoming.get(key)!==previous)state.sourceDiff.set(key,{previous,removed:!incoming.has(key)});
+  }
+  for(const [key,text] of incoming){
+    if(!originals.has(key)&&text)state.sourceDiff.set(key,{previous:'',removed:false});
+  }
+}
+
 async function refreshSource(){
   if(!state||busy)return;const current=state;
   try{const source=await loadCvSource(),api=await import('../firebase-config.js'),career=await api.readCareerData();if(career)source['career-data']=career;const fresh=await buildCvFields(source);if(state!==current)return;remember();state.career=career;state.careerUnavailable=false;
     // Preserve every existing displayed text while making updated source available via Restore source text.
     const selected=fields(),byKey=new Map(selected.map(field=>[field.key,field.text]));
+    updateSourceDiff(applyOverrides(state.fields,state.overrides,{}),fresh);
     const existing=new Set(state.fields.map(field=>field.key));
     state.fields=[...fresh,...state.fields.filter(field=>!fresh.some(value=>value.key===field.key))];
     state.fields.forEach(field=>{if(byKey.has(field.key)&&byKey.get(field.key)!==field.text)state.overrides[field.key]=byKey.get(field.key);if(!existing.has(field.key))state.excluded.push(field.key);});
@@ -304,8 +403,8 @@ function lock(locked){
   document.querySelectorAll('#am-cv-overlay input,#am-cv-overlay select,#am-cv-overlay textarea').forEach(element=>element.disabled=locked||['name','role','contact.email'].includes(element.dataset.include));
   document.querySelectorAll('[data-cv-key]').forEach(element=>element.contentEditable=locked?'false':'plaintext-only');
 }
-async function publish(download=false){
-  if(busy||!state?.pdf?.fits||state.pending||state.quality?.passed===false||state.careerUnavailable)return;
+async function publish(){
+  if(busy||!state?.pdf?.fits||state.pending||!state.quality?.passed||state.careerUnavailable)return;
   const current=state,result=state.pdf,input=fields(),style=clone(renderStyle()),before=signature();
   busy=true;lock(true);actions();status('Saving official CV…');
   try{
@@ -321,15 +420,13 @@ async function publish(download=false){
     state.officialArtifact=response.data.artifact;state.officialPages=response.data.pageCount;await loadReleaseHistory().catch(error=>{$('am-cv-history').textContent=`Release saved; history could not reload: ${error.message}`;});
     status(`Official CV saved · version ${state.baseCvRevision} · public download updated`);
     window.dispatchEvent(new CustomEvent('cv-published-changed',{detail:{revision:state.baseCvRevision}}));
-    if(download)downloadPdf(result.blob,'CV_TranTanPhat_SeniorQA.pdf');
     notify('Official CV saved. Public and Admin use the same document.','success');
   }catch(error){if(state===current){status('Official CV unchanged · save failed');accessNotice('Publishing',error);notify(friendlyError(error),'error');}}
   finally{if(state===current){busy=false;lock(false);actions();}}
 }
-window._cvDownload=async()=>{
-  if(busy||!state?.pdf?.fits||state.pending||state.quality?.passed===false)return;
-  if(state.officialSignature!==documentSignature()){await publish(true);return;}
-  downloadPdf(state.officialArtifact?await fetchOfficialPdf(state.officialArtifact):state.pdf.blob,'CV_TranTanPhat_SeniorQA.pdf');
+window._cvDownload=()=>{
+  if(busy||!state?.pdf?.fits||state.pending||!state.quality?.passed)return;
+  downloadPdf(state.pdf.blob,cvFilename(fields(),state.config.targetRole));
 };
 async function ai(mode){
   if(busy||!state?.pdf||state.pending)return;
@@ -422,12 +519,12 @@ async function applyJdPreparation(reviewed,indices){
 }
 async function loadReleaseHistory(){
  const current=state;if(!current)return;const api=await import('../firebase-config.js'),items=await api.readCvReleaseHistory();if(state!==current)return;
- $('am-cv-history').innerHTML=items.map(item=>`<article><p>${esc(item.publishedAt)} · ${item.pageCount} pages · ${esc(item.artifact.hash.slice(0,12))}</p><button data-release-open="${esc(item.releaseId)}">Download this release</button><button data-release-rollback="${esc(item.releaseId)}">Activate this release</button></article>`).join('')||'<p>No immutable releases yet. Save the official CV to freeze its reviewed PDF.</p>';
+ $('am-cv-history').innerHTML=items.map(item=>`<article><p>${esc(item.publishedAt)} · ${item.pageCount} pages · ${esc(item.artifact.hash.slice(0,12))}</p><button data-release-open="${esc(item.releaseId)}">Download this release</button><button data-release-rollback="${esc(item.releaseId)}">Activate this release</button></article>`).join('')||'<p>No immutable releases yet. Publish the official CV to freeze its reviewed PDF.</p>';
  $('am-cv-history').onclick=async event=>{
   const button=event.target.closest('[data-release-open],[data-release-rollback]');if(!button||busy)return;const id=button.dataset.releaseOpen||button.dataset.releaseRollback,item=items.find(x=>x.releaseId===id);if(!item)return;
   busy=true;lock(true);actions();
   try{
-   if(button.dataset.releaseOpen){downloadPdf(await fetchOfficialPdf(item.artifact),'CV_Official_Release.pdf');return;}
+   if(button.dataset.releaseOpen){downloadPdf(await fetchOfficialPdf(item.artifact),cvFilename(item.fields));return;}
    const response=await api.rollbackCvRelease(id,state.baseCvRevision);if(state!==current)return;
    remember();state.baseCvRevision=response.data._revision;for(const item of state.undo)item.baseCvRevision=state.baseCvRevision;state.officialArtifact=response.data.artifact;state.officialPages=response.data.pageCount;
    restore({fields:response.data.fields,overrides:{},excluded:[],concise:false,config:response.data.effectiveStyle.renderConfig,style:{...response.data.effectiveStyle,rendererVersion:response.data.rendererVersion},job:state.job,contextIds:state.contextIds,baseCvRevision:state.baseCvRevision});

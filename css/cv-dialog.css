@@ -1,0 +1,7 @@
+.public-cv-dialog{position:fixed;inset:0;z-index:11000;background:rgba(15,23,42,.7);padding:20px;overflow:auto}
+.public-cv-panel{max-width:1000px;margin:0 auto;background:#fff;color:#1f2937;border-radius:10px;padding:18px;height:calc(100dvh - 40px);display:flex;flex-direction:column;gap:10px}
+.public-cv-toolbar{display:flex;justify-content:space-between;align-items:center}.public-cv-toolbar h2{font-size:20px;font-weight:700}.public-cv-toolbar button{font-size:28px;padding:0 10px}
+.public-cv-options{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.public-cv-options button{background:#374151;color:#fff;border-radius:6px;padding:8px 14px;font-weight:600}.public-cv-options button:disabled{opacity:.5;cursor:wait}
+#public-cv-status{font-size:13px;color:#475569;min-height:20px}#public-cv-preview{width:100%;flex:1;min-height:180px;border:1px solid #e2e8f0}
+#public-cv-open{font-size:13px;text-decoration:underline;color:#374151}
+@media(max-width:600px){.public-cv-dialog{padding:8px}.public-cv-panel{padding:12px;height:calc(100dvh - 16px)}.public-cv-options{gap:8px}}

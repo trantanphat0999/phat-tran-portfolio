@@ -15,9 +15,9 @@
 // ─── DATA: HEADER ───────────────────────────────────────────
 const headerData = {
   name: "Tran Tan Phat",
-  title: "Senior Quality Assurance Engineer",
+  title: "Quality Assurance Lead",
   tagline:
-    "Senior QA Engineer with 4+ years of experience in API automation, performance testing, and security testing. I combine hands-on QA expertise with custom automation tools and AI-assisted workflows to reduce manual effort and make test results easier to act on. Currently progressing toward promotion to QA Team Leader, I am preparing to lead a team of more than 10 members.",
+    "I’m a Quality Assurance Lead with 4+ years of hands-on experience in API automation, performance testing, and security testing. I lead and mentor more than 10 QA engineers, from junior to senior, and oversee release readiness across 15+ products and projects. I tailor test strategies to each project’s risks and build AI tools that help engineers design tests and analyze results faster.",
   location: "Binh Tan, Ho Chi Minh City",
   email: "trantanphat190999@gmail.com",
   phone: "0971817167",
@@ -27,59 +27,76 @@ const headerData = {
   github: "https://github.com/trantanphat0999/portfolio.github.io",
   openToWork: true,
   heroTags: [
-    "API Automation",
+    "QA Team Leadership",
+    "Release Readiness",
+    "API Test Automation",
     "Performance Testing",
     "Security Testing",
-    "Postman",
-    "JMeter",
-    "AI-Driven QA",
-    "CI/CD Automation",
-    "QA Mentorship",
+    "Test Strategy",
+    "Team Coaching",
+    "AI-Assisted QA",
   ],
-  avatar: "image/1217VUTP0792.JPG",
+  avatar: "image/phat-tran.png",
 };
 
 // ─── DATA: SUMMARY ──────────────────────────────────────────
 const summaryData = {
-  "overview": "I translate requirements into practical test coverage, investigate defects through logs and evidence, and explain what test results mean for release readiness. My current work connects Postman CLI and Newman automation with AI Agents for test preparation and report analysis. I also develop reusable QA knowledge and coach engineers to apply consistent testing practices and build technical confidence.",
+  "overview": "I start by asking what could go wrong for a customer. Could a repair booking fail without warning? Could an incorrect invoice total go unnoticed? I use those questions to decide what to test first. Before a release, I walk product and engineering teams through what passed, what remains untested, and which defects warrant a delay.",
   "coreExpertise": [
     {
-      "title": "API Automation & Reporting",
-      "description": "Develop reusable API tests and execution tools with Postman CLI and Newman. Connect scheduled and CI/CD runs with reporting to reduce repetitive regression work."
+      "title": "API Test Automation & CI/CD",
+      "description": "I build API regression suites with Postman CLI and Newman. Scheduled runs in GitHub Actions give the team a daily record of which checks passed and which need investigation."
     },
     {
-      "title": "Requirements-to-Release Quality",
-      "description": "Translate requirements into test plans, cases, and checklists. Investigate defects, document supporting evidence, and communicate findings that inform release readiness."
+      "title": "Test Strategy & Release Readiness",
+      "description": "I work with product managers to clarify acceptance criteria and identify failure scenarios. I use those scenarios to prioritize regression tests and define what would block a release."
     },
     {
-      "title": "AI Workflow Engineering for QA",
-      "description": "Build Agent workflows with Jira MCP and Teamwork CLI for test preparation, bug reporting, evidence posting, log tracing, and report analysis."
+      "title": "AI-Assisted QA & Business Analysis",
+      "description": "I work with business analysts and QA engineers to turn requirements into test scenarios. AI tools help us draft checklists, document defects, and review test reports."
     },
     {
       "title": "Performance & Security Validation",
-      "description": "Use JMeter and OWASP ZAP to investigate load behavior and security findings. Work with engineering teams to verify fixes and assess remaining risks."
+      "description": "I use JMeter to check how critical workflows behave under load and OWASP ZAP to identify security issues. I work with engineers to verify fixes before launch."
     }
   ],
   "leadership": [
     {
-      "title": "Hands-On QA Mentorship",
-      "description": "Mentor 5 QA engineers across Middle, Junior, and Fresher levels, sharing practical approaches to test design, API automation, estimation, and AI-assisted testing."
+      "title": "Team Development",
+      "description": "I meet one-on-one with each engineer to hear their feedback and discuss where they need support. Monthly workshops give the team time to practice test design, estimation, and automation."
     },
     {
-      "title": "Cross-Functional Communication",
-      "description": "Clarify acceptance criteria with Business Analysts and Product Managers, investigate issues with Developers and DevOps, and communicate test progress and release risks."
+      "title": "Delivery & Release Coordination",
+      "description": "I agree on delivery dates with task owners and adjust assignments as priorities change. When a deadline is at risk, I explain the impact on deployment to my manager and the project team."
     },
     {
       "title": "Reusable Team Knowledge",
-      "description": "Organize shared QA knowledge, Agent skills, and workflow rules so established testing practices can be reused across tasks and team members."
+      "description": "I turn recurring questions into testing guides and reusable instructions for AI tools. I also built Fullstack QA Learning Studio to share what I learn with other testers."
     }
   ],
-  "careerObjective": "My leadership focus is to combine technical guidance with clear QA planning, workload coordination, and coaching, helping the team work consistently and make informed quality decisions."
+  "careerObjective": "I want every engineer on my team to be able to explain a release recommendation, challenge an assumption, and back up a decision with evidence."
 };
 
 // ─── DATA: EXPERIENCE ───────────────────────────────────────
 const experienceData = {
   jobs: [
+    {
+      company: "Silicon Stack",
+      logo: "image/images.png",
+      role: "Quality Assurance Lead",
+      period: "Aug 2021 - Present",
+      badge: "Current role",
+      description:
+        "At Silicon Stack, I work with product managers and engineers to shape how each project moves from requirements review to deployment. I decide where QA should get involved, which checks to automate, and what the team needs to verify before a client demo or release.\n\nI also build regression tools with Postman CLI and Newman. As part of our AI framework, I connect Jira MCP and Teamwork CLI so engineers can use the context behind a task when drafting tests and documenting defects.",
+      highlights: [
+        { icon: "ri-team-line", title: "QA Team Leadership", desc: "Lead more than 10 QA engineers, from junior to senior. Match assignments to each engineer’s experience and workload." },
+        { icon: "ri-task-line", title: "QA Delivery", desc: "Manage deployment planning and ETA tracking for more than 15 products and projects. Report progress, blockers, and release risks to my manager." },
+        { icon: "ri-speed-up-line", title: "Performance Testing", desc: "Worked with backend, database, and DevOps engineers to verify that the system could process 200,000+ records within two seconds in JMeter load and stress tests." },
+        { icon: "ri-shield-check-line", title: "Security Testing", desc: "Used OWASP ZAP to assess an automotive CRM and worked with engineers to resolve security findings before launch." },
+        { icon: "ri-user-star-line", title: "Team Development", desc: "Run monthly training and hold one-on-one meetings to gather feedback and coach engineers through technical challenges." },
+        { icon: "ri-cpu-line", title: "AI Framework Development", desc: "Co-develop AI tools that turn requirements into draft test cases and summarize regression reports for review." },
+      ],
+    },
     {
       company: "Sutrix Solution",
       logo: "image/sutrix-solutions-logo.webp",
@@ -87,27 +104,12 @@ const experienceData = {
       period: "Mar 2021 - May 2021",
       badge: "QA Intern",
       description:
-        "During my 2-month internship as a QA Intern, I had the opportunity to be involved in the software testing process, where I learned how to write test cases, perform manual testing, log bugs in Jira, and report daily progress to my team leader. Participating in daily meetings each morning helped me understand the Agile workflow, how tasks are assigned and tracked, and the important role QA plays in ensuring product quality.",
+        "At Sutrix Solution, I learned how a QA team takes a feature from a written requirement to a tested release. I worked through manual test cases, documented defects, and shared progress with my team lead during daily stand-ups.",
       highlights: [
-        { icon: "ri-eye-line", title: "Manual Testing", desc: "Executed test cases to ensure functionality." },
-        { icon: "ri-bug-line", title: "Bug Reporting", desc: "Logged and tracked bugs in Jira." },
-        { icon: "ri-file-list-3-line", title: "Test Case Design", desc: "Created reusable and clear test cases." },
-        { icon: "ri-group-line", title: "Agile Practices", desc: "Joined daily stand-ups and sprint tasks." },
-      ],
-    },
-    {
-      company: "Silicon Stack",
-      logo: "image/images.png",
-      role: "Quality Assurance Engineer",
-      period: "Aug 2021 - Present",
-      badge: "Senior QA Engineer",
-      description:
-        "Quality Assurance Engineer with 4+ years of experience spanning requirement analysis, test strategy, functional testing, API automation, performance testing, security testing, and release validation. Builds AI-assisted QA workflows with Jira MCP, Teamwork CLI, and AI Agents, supported by a reusable knowledge base, skills, and rules. Develops Postman CLI and Newman automation tools and uses Agents to analyze test reports and generate testing summaries. Supports Product Managers during client demos and deployment planning, and mentors 5 QA team members on testing strategy, automation, and AI-assisted practices. Currently progressing toward promotion to QA Team Leader for a team of more than 10 members.",
-      highlights: [
-        { icon: "ri-robot-2-line", title: "API Automation", desc: "Postman CLI + Newman automation tooling." },
-        { icon: "ri-speed-up-line", title: "Performance Testing", desc: "JMeter load & stress — 200K records/2s." },
-        { icon: "ri-cpu-line", title: "AI-Powered QA", desc: "Agents, Jira MCP, Teamwork CLI & shared QA knowledge." },
-        { icon: "ri-user-star-line", title: "Team Mentorship", desc: "Mentored 5 members: Middle, Junior, Fresher." },
+        { icon: "ri-eye-line", title: "Manual Testing", desc: "Compared feature behavior with expected results and flagged discrepancies." },
+        { icon: "ri-bug-line", title: "Bug Reporting", desc: "Recorded defects in Jira and tracked their status." },
+        { icon: "ri-file-list-3-line", title: "Test Case Design", desc: "Wrote reusable test cases with clear steps and expected results." },
+        { icon: "ri-group-line", title: "Agile Practices", desc: "Reported progress and discussed sprint assignments in daily stand-ups." },
       ],
     },
   ],
@@ -116,45 +118,45 @@ const experienceData = {
 // ─── DATA: SKILLS ────────────────────────────────────────────
 const skillsData = {
   categories: [
-    {"name":"AI Workflow & QA Enablement","icon":"ri-cpu-line","skills":[{"icon":"ri-cpu-line","title":"AI Agents & Workflow Design","desc":"Requirement analysis, test cases, checklists, bug reports, evidence posting, and log tracing"},{"icon":"ri-task-line","title":"Jira MCP & Teamwork CLI","desc":"Connect AI-assisted QA workflows with issue tracking and team task management"},{"icon":"ri-file-list-3-line","title":"Knowledge Base, Skills & Rules","desc":"Organize reusable QA knowledge, agent skills, and workflow rules for consistent team practices"},{"icon":"ri-bar-chart-2-line","title":"AI-Assisted Report Analysis","desc":"Analyze automation, security, and performance test reports and generate clear testing summaries"}]},
+    {"name":"AI Workflow & QA Enablement","icon":"ri-cpu-line","skills":[{"icon":"ri-cpu-line","title":"AI Agents & Workflow Design","desc":"Review requirements, draft test cases and checklists, and trace defects through logs."},{"icon":"ri-task-line","title":"Jira MCP & Teamwork CLI","desc":"Connect AI agents to tasks and issues so they can document defects and attach evidence."},{"icon":"ri-file-list-3-line","title":"Knowledge Base, Skills & Rules","desc":"Capture testing practices in shared guides, agent instructions, and workflow rules."},{"icon":"ri-bar-chart-2-line","title":"AI-Assisted Report Analysis","desc":"Summarize regression, performance, and security reports for QA review."}]},
     {
       name: "Testing Skills",
       icon: "ri-bug-2-line",
       skills: [
-        { icon: "ri-function-line", title: "Functional Testing", desc: "Integration, Regression, Smoke & Sanity, Exploratory, E2E" },
-        { icon: "ri-bar-chart-2-line", title: "Non-Functional Testing", desc: "Performance, Security, Usability, Compatibility" },
-        { icon: "ri-plug-2-line", title: "API Testing", desc: "Functional, Performance, Security" },
-        { icon: "ri-file-list-3-line", title: "Test Document", desc: "Test case, Test Plan, Bug Report, Test guide" },
-        { icon: "ri-layout-2-line", title: "UI Testing", desc: "Visual, Cross-browser" },
+        { icon: "ri-function-line", title: "Functional Testing", desc: "Integration, regression, smoke, sanity, exploratory, and end-to-end testing" },
+        { icon: "ri-bar-chart-2-line", title: "Non-Functional Testing", desc: "Performance, security, usability, and compatibility testing" },
+        { icon: "ri-plug-2-line", title: "API Testing", desc: "API behavior, response times, and security checks" },
+        { icon: "ri-file-list-3-line", title: "Test Documentation", desc: "Test plans, test cases, defect reports, and testing guides" },
+        { icon: "ri-layout-2-line", title: "UI Testing", desc: "Visual checks and cross-browser testing" },
       ],
     },
     {
       name: "Automation Tools",
       icon: "ri-robot-2-line",
       skills: [
-        { icon: "ri-send-plane-2-line", title: "Postman, Postman CLI & Newman", desc: "Collections, environments, test scripts, CLI execution, and automated reports" },
-        { icon: "ri-bar-chart-box-line", title: "Jmeter Tool", desc: "Thread Group, Ramp-Up Period, Throughput, Stepping Thread Group / Ultimate Thread Group" },
-        { icon: "ri-shield-line", title: "OWASP ZAP Tool", desc: "XSS (Cross-Site Scripting), SQL Injection, Command Injection, Broken Authentication" },
-        { icon: "ri-macbook-line", title: "AkaAT Studio", desc: "Test case, Test Suite, Test Step, Variable, Test Data" },
+        { icon: "ri-send-plane-2-line", title: "Postman, Postman CLI & Newman", desc: "Collections, environment variables, test scripts, command-line execution, and reporting" },
+        { icon: "ri-bar-chart-box-line", title: "JMeter", desc: "Thread groups, ramp-up times, throughput, and load profiles" },
+        { icon: "ri-shield-line", title: "OWASP ZAP", desc: "Checks for cross-site scripting, SQL injection, command injection, and authentication issues" },
+        { icon: "ri-macbook-line", title: "AkaAT Studio", desc: "Test suites, test steps, variables, and test data" },
       ],
     },
     {
       name: "Programming Languages",
       icon: "ri-code-s-slash-line",
       skills: [
-        { icon: "ri-javascript-line", title: "JavaScript", desc: "API Automation Testing using Postman Tool" },
-        { icon: "ri-database-2-line", title: "Database — SQL / SQL Server", desc: "Querying, Data Extraction, Data Validation" },
+        { icon: "ri-javascript-line", title: "JavaScript", desc: "Automated API checks and assertions in Postman" },
+        { icon: "ri-database-2-line", title: "SQL Server", desc: "SQL queries, data extraction, and validation" },
       ],
     },
     {
       name: "Frameworks & Tools",
       icon: "ri-tools-line",
       skills: [
-        { icon: "ri-task-line", title: "Jira - Project Management And Issue Tracking Tool", desc: "Create Issue, Assign, Comment, Transition, Workflow" },
-        { icon: "ri-github-line", title: "GitHub Actions - CI/CD Automation", desc: "Daily API automation triggers, report generation, automated email distribution" },
-        { icon: "ri-time-line", title: "Windows Scheduler - Automation Scheduling", desc: "Daily test runs, automated email report delivery" },
-        { icon: "ri-cpu-line", title: "AI Tools - ChatGPT, Claude, Grok", desc: "Prompt engineering, AI-assisted test generation, QA & BA team training" },
-        { icon: "ri-share-forward-line", title: "n8n - Workflow Automation", desc: "Orchestrate system communication, automate interaction processes" },
+        { icon: "ri-task-line", title: "Jira", desc: "Issue tracking, task assignment, and workflow transitions" },
+        { icon: "ri-github-line", title: "GitHub Actions", desc: "Scheduled API tests, report generation, and email delivery" },
+        { icon: "ri-time-line", title: "Windows Task Scheduler", desc: "Daily test runs and automated report delivery" },
+        { icon: "ri-cpu-line", title: "ChatGPT, Claude & Grok", desc: "Prompt design, test generation, and training for QA engineers and business analysts" },
+        { icon: "ri-share-forward-line", title: "n8n", desc: "Webhook integrations and automated customer support workflows" },
       ],
     },
   ],
@@ -172,7 +174,7 @@ const projectsData = {
       "cardImage": "image/qa-ai-workflow.svg?v=2",
       "image": "image/qa-ai-workflow.svg?v=2",
       "imageIcon": "ri-cpu-line",
-      "description": "Building a connected QA workflow that uses AI Agents, Jira MCP, and Teamwork CLI to support requirement analysis, test design, defect reporting, evidence posting, and log tracing.",
+      "description": "I co-develop an AI framework that helps analysts and engineers turn requirements into test cases, defect reports, and regression summaries.",
       "tags": [
         "AI Agents",
         "Jira MCP",
@@ -180,12 +182,12 @@ const projectsData = {
         "Knowledge Base"
       ],
       "detailDuration": "Currently in development",
-      "detailClient": "QA Team Enablement",
-      "detailRole": "QA Workflow Designer & Developer",
-      "detailOverview": "Building an AI-assisted workflow to reduce repetitive manual work across the QA lifecycle. The workflow connects requirement analysis, test cases, checklists, bug reporting, evidence posting, and log tracing with the tools used by the team.\n\nAI Agents work with Jira MCP and Teamwork CLI, supported by a structured knowledge base, reusable skills, and rules. This gives the workflow shared QA context and makes established practices easier to reuse.",
-      "detailResponsibilities": "Design AI-assisted workflows for analyzing requirements and preparing test cases and checklists.\nConnect Jira MCP and Teamwork CLI with Agents to support QA task and defect workflows.\nSupport bug logging, evidence posting, and log tracing within the QA workflow.\nOrganize a knowledge base, reusable skills, and rules for the QA team.",
+      "detailClient": "QA, Business Analysis & Test Automation",
+      "detailRole": "Key Contributor · AI Framework Design & Development",
+      "detailOverview": "Business analysts, testers, and automation engineers often need the same context at different stages of a project. Our framework gives AI agents access to shared testing guides, task details, and workflow rules so they can carry that context from requirements review through reporting.",
+      "detailResponsibilities": "Designed workflows for reviewing requirements and drafting test cases and checklists.\nIntegrated Jira MCP and Teamwork CLI to link tasks, defects, and supporting evidence.\nOrganized QA knowledge into reusable agent instructions and connected test reports to AI analysis.",
       "detailTechnologies": "AI Agents, Jira MCP, Teamwork CLI, Knowledge Base, Agent Skills, Workflow Rules",
-      "detailResults": "Ongoing development focused on reducing repetitive manual QA work.\nConnects test preparation and defect investigation within a reusable workflow.\nMakes shared QA knowledge and practices available to Agents and the team."
+      "detailResults": "Analysts and engineers can review requirements, test evidence, and results using the same project context.\nEngineers spend less time drafting test cases and summarizing automated runs."
     },
     {
       "id": "qa-api-automation",
@@ -196,7 +198,7 @@ const projectsData = {
       "cardImage": "image/qa-api-automation.svg?v=2",
       "image": "image/qa-api-automation.svg?v=2",
       "imageIcon": "ri-robot-2-line",
-      "description": "Developing tools around Postman CLI and Newman that combine API automation with security and performance testing, then use AI Agents to analyze reports and produce clear testing summaries.",
+      "description": "I build tools that run API checks and bring regression, performance, and security results together in a single QA summary.",
       "tags": [
         "Postman CLI",
         "Newman",
@@ -207,10 +209,10 @@ const projectsData = {
       "detailDuration": "Ongoing development",
       "detailClient": "QA Automation Tooling",
       "detailRole": "QA Automation Tool Developer",
-      "detailOverview": "Developing automation tools that run API tests through Postman CLI and Newman and combine the workflow with security and performance testing. The tooling supports repeatable execution and reduces manual effort in running tests and preparing results.\n\nAI Agents analyze the generated reports and produce testing summaries, helping the team interpret results, complete testing sooner, and improve the accuracy of reporting.",
-      "detailResponsibilities": "Develop automation tools for executing API tests with Postman CLI and Newman.\nCombine API automation with security and performance testing workflows.\nUse AI Agents to analyze generated test reports and produce consolidated summaries.\nImprove the workflow from test execution through result analysis and reporting.",
+      "detailOverview": "When a test run produces several reports, engineers have to piece together the results before deciding what needs attention. I use Postman CLI and Newman to run API checks, then use AI agents to summarize the findings alongside performance and security results.",
+      "detailResponsibilities": "Built repeatable command-line workflows for API regression testing.\nCombined API checks with performance and security testing.\nConfigured AI agents to consolidate findings from the generated reports.",
       "detailTechnologies": "Postman CLI, Newman, API Test Automation, Security Testing, Performance Testing, AI Agents",
-      "detailResults": "Reduces repetitive effort in test execution and report preparation.\nSupports faster testing completion through automated execution and AI-assisted analysis.\nBrings API, security, and performance results into clearer reports for QA review."
+      "detailResults": "Engineers spend less time running tests manually and compiling reports.\nThe team can review results across all three types of testing in one place."
     },
     {
       id: "projecthub",
@@ -218,7 +220,7 @@ const projectsData = {
       badge: "AI Platform",
       badgeColor: "bg-primary",
       description:
-        "An AI-driven communication platform integrating workflows across BA, Developers, Designers, and QA using n8n automation. Features AI chatbot for customer support, vehicle repair booking, and customer interaction analytics...",
+        "I tested an automotive chatbot that helps customers book repairs, schedule maintenance, and ask about vehicles.",
       tags: ["AI Chatbot", "n8n", "Postman", "Jira"],
       image: "image/CH.jpg",
       imageIcon: "ri-chat-ai-line",
@@ -226,10 +228,10 @@ const projectsData = {
       detailDuration: "2025 - Present",
       detailClient: "Internal Product – SiliconStack",
       detailRole: "Senior Quality Assurance",
-      detailOverview: "Communication Hub is an AI-driven communication platform designed to integrate and orchestrate workflows across Business Analysts, Developers, Designers, and QA teams. The system leverages n8n automation workflows to streamline system communication and automate customer interaction processes at scale.\n\nThe platform features an intelligent AI chatbot for customer support, enabling customers to book vehicle repair appointments, schedule maintenance, and make vehicle purchasing inquiries — all through a unified conversational interface. A built-in customer interaction management system ensures all interactions are tracked, categorized, and escalated appropriately.\n\nThe platform includes a comprehensive dashboard displaying customer feedback reports and analytics, providing actionable insights to management and support teams. All workflows are automated using n8n, enabling seamless end-to-end orchestration without manual intervention.",
-      detailResponsibilities: "Analyzed business requirements and translated them into comprehensive test plans and test cases covering all AI chatbot conversation flows and edge cases.\nDesigned and executed functional testing for all platform modules including AI chatbot, appointment booking, maintenance scheduling, and analytics dashboard.\nDeveloped API automation test scripts using Postman to validate n8n workflow orchestration endpoints, webhook triggers, and integration points across services.\nApplied AI-assisted testing strategies — used prompt engineering with ChatGPT and Claude to generate test scenarios, edge cases, and exploratory test checklists for AI chatbot behavior validation.\nTracked and managed defects in Jira with detailed reproduction steps, severity classification, and cross-team follow-up to ensure timely resolution.\nPerformed deployment validation across Dev, UAT, and Production environments, conducting smoke tests post-release to confirm system stability.\nSupported Product Manager during client demos — prepared demo scripts, verified feature readiness, and documented client feedback for follow-up action items.\nCollaborated closely with BA, Developers, and Designers to clarify requirements, review UI/UX flows, and align test coverage with business acceptance criteria.",
+      detailOverview: "Communication Hub uses n8n to route customer conversations to booking and support services. My focus was the handoff between a chatbot response and the action it triggered, including what happened when the bot needed to escalate a request to a person.",
+      detailResponsibilities: "Worked with analysts, designers, and developers to define expected responses, fallback behavior, and escalation paths.\nUsed ChatGPT and Claude to draft edge cases and exploratory checklists for conversations.\nAutomated API checks for n8n webhooks and service integrations with Postman.\nTested appointment scheduling and feedback dashboards, tracked defects in Jira, and ran smoke tests after deployment.\nPrepared client demos with the product manager and documented feedback.",
       detailTechnologies: "n8n (Workflow Automation), AI Chatbot, Postman (API Automation), Jira (Bug Tracking), ChatGPT / Claude (AI-Assisted Testing), Chrome DevTools, Agile/Scrum",
-      detailResults: "Achieved comprehensive test coverage for all AI chatbot conversation paths including fallback, escalation, and edge case scenarios.\nAPI automation testing validated n8n workflow integrations, ensuring reliable end-to-end orchestration with zero critical failures in UAT.\nAI-assisted testing strategies accelerated test case generation by 35%, enabling faster sprint delivery without sacrificing coverage quality.\nSupported multiple successful client demos with zero blocking issues — thorough pre-demo validation ensured a smooth and professional presentation experience."
+      detailResults: "With AI assistance, the team generated test cases 35% faster.\nNo critical integration failures surfaced during user acceptance testing.\nClient demos proceeded without blocking issues."
     },
     {
       id: "project4",
@@ -237,17 +239,17 @@ const projectsData = {
       badge: "Automotive",
       badgeColor: "bg-primary",
       description:
-        "A web-based CRM system for the automotive industry, designed to manage post-sale customer relationships. It stores customer and vehicle data, supports marketing campaigns (e.g., service promotions, anniversary messages), and provides automated reminders for scheduled maintenance...",
+        "I tested the security and performance of an automotive CRM that helps dealerships manage service reminders and customer campaigns.",
       tags: ["OWASP ZAP", "JMeter", "Selenium", "Docker"],
       image: "image/CRM.png",
       modalId: "project4",
       detailDuration: "Jan 2025 - Oct 2025",
       detailClient: "Internal Product – SiliconStack",
       detailRole: "Senior Quality Assurance",
-      detailOverview: "The CRM system is a web-based platform tailored for the automotive industry, specifically designed to manage and enhance customer relationships after vehicle purchase. Once a customer purchases a car from the dealership, both their personal information and vehicle details (such as model, purchase date, and service history) are stored in the system.\n\nThe CRM enables marketing teams to launch targeted campaigns, such as service promotions, customer anniversary greetings, and loyalty rewards. It includes automated scheduling features that notify staff when key customer milestones are reached — for example, reminding a service advisor to call the customer when the vehicle is due for routine maintenance based on the purchase date and mileage intervals.\n\nThe system also supports task and activity tracking for sales and service representatives, campaign performance analytics, and seamless integration with third-party services (e.g., email, SMS, and call center platforms). Its goal is to streamline customer engagement, improve service retention, and increase post-sale satisfaction.",
-      detailResponsibilities: "Conducted security assessments using OWASP ZAP and reported vulnerabilities.\nDesigned and executed JMeter load tests for critical user journeys.\nAutomated UI tests with Selenium in Docker containers for CI/CD pipelines.",
+      detailOverview: "The CRM connects vehicle purchase records and service history with scheduled reminders, marketing campaigns, and follow-up tasks. Dealership staff use the platform to reach customers by email, SMS, and phone.",
+      detailResponsibilities: "Assessed the application with OWASP ZAP and reported security vulnerabilities to engineering.\nDesigned JMeter load tests for critical customer and service workflows.\nAutomated browser checks with Selenium in Docker as part of the CI/CD pipeline.",
       detailTechnologies: "OWASP ZAP, JMeter, Selenium, Docker",
-      detailResults: "Identified and remediated 12 security vulnerabilities pre-launch.\nValidated platform stability for 50,000+ concurrent users."
+      detailResults: "The team resolved 12 security vulnerabilities before launch.\nLoad tests validated platform stability with 50,000+ concurrent users."
     },
     {
       id: "project3",
@@ -255,17 +257,17 @@ const projectsData = {
       badge: "HRTech",
       badgeColor: "bg-primary",
       description:
-        "Time Keeper is an internal web-based tool by SiliconStack for tracking employee working hours and managing project resources. It allows staff to log time daily or weekly, with Jira integration for task-level tracking...",
+        "I tested how time entries move from Jira tasks through manager approval to workload reports.",
       tags: ["Agile/Scrum", "Jira", "SQL", "Chrome DevTools"],
       image: "image/TKP.png",
       modalId: "project3",
       detailDuration: "Jan 2022 - Dec 2023",
       detailClient: "Internal Product – SiliconStack",
       detailRole: "Junior Quality Assurance",
-      detailOverview: "Time Keeper is a web-based internal tool developed by SiliconStack to manage employee time tracking, project workload, and resource allocation. Employees can log daily or weekly working hours against specific projects or Jira tasks, with fixed 8-hour workdays and support for overtime logging.\n\nManagers (Team Leads or PMs) can review, approve, or reject time entries, and monitor team productivity through dashboards and exportable reports. The tool is integrated with Jira for seamless time logging per ticket and task synchronization.",
-      detailResponsibilities: "Analyzed functional and non-functional requirements to ensure test coverage aligned with business needs.\nDesigned and executed structured test cases for core modules including time logging, approval workflows, dashboards, and Jira integration.\nPerformed manual functional testing and UI validation across multiple environments (UAT, Staging, Production).\nIdentified, documented, and tracked bugs using Jira, ensuring clear reproduction steps and follow-up.\nUsed excel online to manage test suites and maintain traceability.\nCollaborated closely with developers, BA, and PM during daily stand-ups to clarify requirements and ensure QA alignment.\nPrepared daily test status reports and communicated progress to the Team Leader.\nParticipated in user acceptance testing (UAT) support and post-deployment verification.",
+      detailOverview: "Time Keeper lets employees record regular hours and overtime against projects or Jira tasks. Managers review entries, approve or reject them, and use dashboards and exports to track workload.",
+      detailResponsibilities: "Designed tests for time entry, approvals, dashboard data, and Jira synchronization.\nMaintained test cases in Excel Online and tracked defects in Jira.\nChecked functionality and layout across staging, user acceptance testing, and production.\nReported progress daily and verified the deployment after launch.",
       detailTechnologies: "Agile/Scrum, Jira, SQL, Chrome DevTools",
-      detailResults: "Improved defect detection rate by thoroughly executing test cases across all time logging scenarios and Jira integration.\nAchieved full test coverage for core modules including log time, approval workflows, and report exports, ensuring functional stability.\nMinimized UAT defects by identifying and reporting critical issues early in the development cycle through close collaboration with dev and PM teams.\nEnhanced transparency and QA accountability by implementing structured daily progress reports.\nContributed to the successful launch of the Time Keeper tool, improving team productivity and time management across the organization."
+      detailResults: "Tests covered the core time entry, approval, and reporting workflows.\nEarly defect reports helped developers address critical issues before user acceptance testing."
     },
     {
       id: "project1",
@@ -273,17 +275,17 @@ const projectsData = {
       badge: "RetailTech",
       badgeColor: "bg-yellow-500",
       description:
-        "Automated system for extracting and processing invoice data (PDF/Excel), calculating totals and tax, and syncing results to Kraft Heinz. Involved in QA tasks and API automation to ensure data correctness...",
+        "I automated checks for a system that extracts invoice data from PDF and Excel files and calculates claim amounts for Kraft Heinz.",
       tags: ["Postman", "Javascript", "Jira", "PDF & Excel Parsers"],
       image: "image/Promotionclaim.png",
       modalId: "project1",
       detailDuration: "May 2024 - Dec 2024",
       detailClient: "Kraft Heinz Company",
       detailRole: "Middle Quality Assurance",
-      detailOverview: "Promotion Automation is a web-based system designed to automatically extract and process data from PDF and Excel invoice files. Using business-specific logic, the system calculates total amounts, tax, and profit values.\n\nUsers can review, edit, and export the processed data before it is automatically submitted to Kraft Heinz's central system via scheduled end-of-day jobs. This automation streamlines manual processes, improves accuracy, and enhances reporting efficiency.",
-      detailResponsibilities: "Analyzed customer requirements and translated them into structured test cases and validation scenarios to ensure full coverage of business logic.\nDesigned and executed manual and automated tests for PDF and Excel data inputs with varying formats, ensuring consistent system performance and accuracy.\nDeveloped and maintained API automation tests to validate data extraction logic across multiple invoice formats, significantly reducing manual testing time and improving reliability.\nPerformed functional, regression, and smoke testing across Dev, UAT, and Production environments, ensuring stability before each release.\nTracked and managed bugs using Jira, maintaining clear bug-tracking documentation and facilitating timely resolutions with the development team.\nMonitored daily UAT and Production deployments, verified outcomes via smoke tests, and provided detailed test reports to stakeholders.\nProvided daily updates and reported key risks and test progress to the Team Leader to ensure transparency and accountability.\nContributed to product improvement by suggesting UX enhancements and identifying edge cases based on defect trends.",
+      detailOverview: "The same invoice data can appear in different layouts. My testing focused on whether the system extracted the right values, calculated totals, tax, and profit correctly, and preserved edits before the nightly transfer to Kraft Heinz.",
+      detailResponsibilities: "Translated calculation rules into test cases for different invoice formats.\nBuilt API regression tests to validate data extraction from large and inconsistent files.\nRan smoke tests after deployments and tracked defects in Jira.\nReported risks to my team lead and used recurring defects to suggest usability improvements.",
       detailTechnologies: "Postman (API Automation), Jira (Bug Tracking), Excel (Test Case Management), Chrome DevTools, PDF & Excel Data Parsers, SQL Server",
-      detailResults: "Achieved 95% test case coverage, reducing defect leakage in UAT by 40%.\nAPI automation testing reduced validation time for large and inconsistent file formats by over 60%, ensuring faster and more accurate releases.\nSupported 9 successful Production releases with zero critical issues post-deployment.\nRecognized by project stakeholders for improving test efficiency and enhancing communication across QA and development teams."
+      detailResults: "API automation reduced validation time for large and inconsistent files by more than 60%.\nTest coverage reached 95%, and defect leakage into user acceptance testing fell by 40%.\nThe team delivered nine production releases with no critical issues after deployment."
     },
     {
       id: "project2",
@@ -291,17 +293,17 @@ const projectsData = {
       badge: "RetailTech",
       badgeColor: "bg-yellow-500",
       description:
-        "A high-volume claim processing system for Kraft Heinz, designed to automate data imports, match promotional transactions, and streamline manual review workflows across AU and NZ regions...",
+        "I tested how Kraft Heinz matches promotional claims in Australia and New Zealand, including imports of more than 100,000 rows per file.",
       tags: ["Postman", "Jira", "SQL Server", "Excel"],
       image: "image/SCbanner.png",
       modalId: "project2",
       detailDuration: "Jan 2024 - May 2024",
       detailClient: "Kraft Heinz Company",
       detailRole: "Junior Quality Assurance",
-      detailOverview: "The Stuck Claim project is a high-volume web application developed for Kraft Heinz to automate and streamline the resolution of promotional claims that are delayed or stuck in processing. Each day, the system automatically imports large datasets (100,000+ rows per file) from a designated customer folder, including claim and promo files. These datasets are processed using complex business rules to handle both Australia (AU) and New Zealand (NZ) markets.\n\nThe system performs automatic matching of claim and promo lines based on multiple dynamic conditions. If a match satisfies the predefined criteria from the master configuration file, the line is automatically marked as Completed. Otherwise, the line remains in a Pending state, requiring manual verification and completion by the user.\n\nAt the end of each day, a scheduled job re-imports all matched and completed entries back into the central Kraft Heinz system to ensure synchronization and data consistency. The solution improves operational efficiency, reduces manual effort, and ensures accuracy in promotional claim management across regional markets.",
-      detailResponsibilities: "Analyzed business requirements and designed functional test cases covering both standard and edge cases.\nPerformed end-to-end manual testing across Dev, UAT, and Production environments to ensure product reliability.\nCreated and executed automation test scripts for key regression flows using Postman.\nConducted performance validation on large data imports to verify system stability under high load.\nUsed Jira for bug tracking, ticket management, and sprint progress monitoring.\nMaintained and updated test documentation and daily QA reports to ensure transparency with stakeholders.\nCollaborated directly with the client to gather requirements and perform sprint demos in the absence of the BA.\nDiscussed requirements and estimates with the PM, independently created development tasks, and assigned to the dev team based on team estimation.\nProvided sprint-level progress demos to the PM, ensuring alignment and timely delivery.",
+      detailOverview: "The system compares claim lines with promotion records using market-specific rules. It marks matches as complete and sends exceptions for manual review. A nightly job returns completed records to the central system.",
+      detailResponsibilities: "Designed end-to-end tests for automatic matches, pending claims, and manual review.\nAutomated recurring regression checks in Postman and tested large imports under load.\nTracked defects in Jira and shared daily QA reports.\nWhen the business analyst was unavailable, I clarified requirements with the client, coordinated estimates and assignments, and led sprint demos.",
       detailTechnologies: "Postman, Jira, Chrome DevTools, Agile/Scrum, SQL, Excel",
-      detailResults: "Improved test efficiency and regression reliability by applying selective automation for repetitive scenarios.\nEnsured stable performance of large-scale data imports through structured QA validation.\nIdentified high-priority bugs pre-release, avoiding major Production incidents.\nSuccessfully handled cross-functional coordination in the absence of a BA, ensuring uninterrupted project flow.\nMaintained QA ownership across requirement clarification, task planning, and sprint delivery demo—contributing to consistent on-time releases."
+      detailResults: "Targeted automation reduced repetitive regression work.\nLoad tests confirmed stable processing of large imports, and the team caught high-priority defects before release.\nRequirements reviews and sprint demos continued during the business analyst’s absence."
     }
   ],
 };
@@ -313,7 +315,7 @@ const achievementsData = {
       title: "Bug Hunter 2025",
       subtitle: "Annual Recognition Award",
       description:
-        "Recognized for exceptional bug detection and quality assurance contributions. Demonstrated outstanding ability to identify critical defects before production release, significantly reducing post-deployment incidents and protecting product quality.",
+        "Received the 2025 Bug Hunter award for identifying critical defects before they reached production.",
       icon: "ri-bug-fill",
       color: "yellow",
       borderClass: "border-yellow-200",
@@ -327,7 +329,7 @@ const achievementsData = {
       title: "Performance Benchmark",
       subtitle: "Load & Stress Testing",
       description:
-        "System successfully handles 200,000+ records within 2 seconds — achieved through collaborative performance optimization with Backend, Database, and DevOps teams using JMeter load and stress testing frameworks.",
+        "Worked with backend, database, and DevOps engineers to validate a processing time of two seconds or less for 200,000+ records using JMeter.",
       icon: "ri-bar-chart-fill",
       color: "blue",
       borderClass: "border-blue-200",
@@ -341,7 +343,7 @@ const achievementsData = {
       title: "CI/CD Pipeline",
       subtitle: "GitHub Actions Automation",
       description:
-        "Implemented end-to-end CI/CD automation using GitHub Actions — triggering daily API tests, auto-generating reports, and delivering results to the support team automatically. Eliminated manual execution overhead entirely.",
+        "Built a GitHub Actions pipeline that runs API tests daily, generates reports, and emails results to the support team.",
       icon: "ri-github-fill",
       color: "green",
       borderClass: "border-green-200",
@@ -353,9 +355,9 @@ const achievementsData = {
     },
     {
       title: "AI-Driven QA",
-      subtitle: "40% Productivity Boost",
+      subtitle: "40% Increase in Testing Productivity",
       description:
-        "Pioneered AI integration (ChatGPT, Claude, Grok) into QA workflows — designed prompt engineering strategies for test generation, trained QA and BA teams on AI usage, achieving a 40% increase in testing productivity.",
+        "Trained QA engineers and business analysts to use ChatGPT, Claude, and Grok for test design. Testing productivity rose by 40%.",
       icon: "ri-cpu-fill",
       color: "purple",
       borderClass: "border-purple-200",
@@ -366,10 +368,10 @@ const achievementsData = {
       cornerIconClass: "ri-sparkling-2-fill text-purple-400",
     },
     {
-      title: "Team Mentorship",
-      subtitle: "5 Members Trained",
+      title: "QA Team Development",
+      subtitle: "Monthly Training & Coaching",
       description:
-        "Successfully mentored 5 QA engineers (Middle, Junior, Fresher) across topics including AI testing workflows, API automation, estimation techniques, deployment planning, and testing strategy design.",
+        "Established monthly training on test design, API automation, estimation, and AI-assisted testing, alongside individual coaching for engineers at every level.",
       icon: "ri-user-star-fill",
       color: "primary",
       borderClass: "border-primary/20",
@@ -380,10 +382,10 @@ const achievementsData = {
       cornerIconClass: "ri-team-fill text-primary/40",
     },
     {
-      title: "Zero Production Incidents",
-      subtitle: "Release Quality Assurance",
+      title: "No Critical Production Incidents",
+      subtitle: "Release Validation",
       description:
-        "Supported 9+ successful Production releases with zero critical post-deployment incidents through comprehensive deployment validation, smoke testing, and rigorous release quality assurance processes.",
+        "Supported 9+ production releases with no critical incidents after deployment. I verified each rollout with smoke tests and reported the results to stakeholders.",
       icon: "ri-shield-check-fill",
       color: "teal",
       borderClass: "border-teal-200",
@@ -405,7 +407,7 @@ const educationData = {
       logo: "image/HUIT.svg",
       period: "2017 - 2022",
       description:
-        "Specialized in Software Engineering with focus on Quality Assurance methodologies and software testing practices.",
+        "Specialized in software engineering, with a focus on software testing and quality assurance.",
     },
   ],
   certifications: [
@@ -499,6 +501,7 @@ const contactData = {
   phone: "0971817167",
   location: "Binh Tan, Ho Chi Minh City",
   socials: [
+    { name: "Fullstack QA Learning Studio", icon: "ri-graduation-cap-line", url: "https://fullstack-qa-studio-2611.web.app/" },
     { name: "LinkedIn", icon: "ri-linkedin-fill", url: "https://www.linkedin.com/in/tran-tan-phat-52631b261/" },
     { name: "GitHub", icon: "ri-github-fill", url: "https://github.com/trantanphat0999/portfolio.github.io" },
     { name: "Facebook", icon: "ri-facebook-fill", url: "https://www.facebook.com/trantanphat1909/" },

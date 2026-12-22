@@ -1,5 +1,5 @@
 module.exports = {
-  content: ['./index.html', './js/**/*.js'],
+  content: ['./index.html', './portfolio.html', './js/**/*.js'],
   safelist: [
     { pattern: /^(bg|text|border)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(50|100|200|300|400|500|600|700|800|900|950)$/ },
     'bg-primary','text-primary','border-primary/20','bg-primary/10','bg-primary/5','text-primary/40',

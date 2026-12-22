@@ -12,9 +12,9 @@ const mock=fs.readFileSync('tests/browser-regression.cjs','utf8').match(/const m
   await page.route('https://cdnjs.cloudflare.com/ajax/libs/remixicon/**',r=>r.abort());
   await page.route('https://unpkg.com/**',r=>r.abort());
   await page.route('https://cdn.jsdelivr.net/npm/@emailjs/**',r=>r.abort());
-  await page.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
+  await page.goto('http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
   const click=s=>page.locator(s).evaluate(e=>e.click());
-  await page.waitForFunction(()=>document.querySelector('header [data-pl="heroTags"] [data-brand="postman"]')?.complete);
+  await page.waitForFunction(()=>document.querySelector('header [data-pl="heroTags"] svg'));
   const skills=page.locator('[data-pl="skillsCategories"]');
   assert.equal(await skills.locator('[data-brand="githubactions"]').count(),1);
   assert.equal(await skills.locator('[data-brand="github"]').count(),0);
@@ -26,6 +26,15 @@ const mock=fs.readFileSync('tests/browser-regression.cjs','utf8').match(/const m
    await page.locator('#skills').scrollIntoViewIfNeeded();
    await page.locator('#skills').screenshot({path:`test-results/icons-skills-${width}.png`,style:'nav{visibility:hidden}'});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  }
+  const socials=page.locator('[data-pl="contactSocials"] > :is(a,button)');
+  assert.ok(await socials.count() >= 6);
+  for (const control of await socials.all()) {
+   await control.hover();
+   await control.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
+   const colors=await control.evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el.querySelector('i')).color]);
+   assert.equal(colors[0],'rgb(255, 255, 255)',await control.getAttribute('aria-label'));
+   assert.notEqual(colors[0],colors[1]);
   }
   const unloaded=await page.locator('.portfolio-brand-mark').evaluateAll(async imgs=>{await Promise.all(imgs.map(img=>img.decode()));return imgs.filter(img=>!img.naturalWidth).map(img=>img.src);});
   assert.deepEqual(unloaded,[]);

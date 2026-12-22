@@ -31,7 +31,7 @@ test('Registry assets exist locally and label text cannot inject markup',()=>{
 });
 
 test('Every icon class currently used by the app can render as a local SVG or logo',()=>{
-  const files=['../index.html','../js/admin/app.js','../js/admin/cv-tools.js','../js/admin/cv-export.js','../js/page/contact-form.js'];
+  const files=['../index.html','../portfolio.html','../js/admin/app.js','../js/admin/cv-tools.js','../js/admin/cv-export.js','../js/page/contact-form.js'];
   for(const file of files){
     const source=readFileSync(new URL(file,import.meta.url),'utf8');
     const icons=new Set(source.match(/ri-[a-z0-9-]+-(?:line|fill)/g));

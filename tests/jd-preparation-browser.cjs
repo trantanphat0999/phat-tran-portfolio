@@ -23,7 +23,7 @@ function packet(input,mode){
    if(currentMode==='delay')await new Promise(resolve=>release=resolve);
    await route.fulfill({contentType:'application/json',body:JSON.stringify({choices:[{message:{content:JSON.stringify(packet(input,currentMode))}}]})}).catch(()=>{});
   });
-  await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
+  await page.goto(process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
   const click=selector=>page.locator(selector).click();
   await page.locator('#admin-login-trigger').evaluate(el=>el.click());await page.locator('#admin-pw-input').fill('test');await click('#admin-pw-submit');await page.waitForSelector('#admin-workspace:not([hidden])');
   await page.evaluate(()=>window.__aiConfig={connectionStatus:'success',baseUrl:'https://ai.example.test',apiKey:btoa('test'),model:'test'});

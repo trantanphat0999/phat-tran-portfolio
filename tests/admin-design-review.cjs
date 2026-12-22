@@ -10,7 +10,7 @@ const profile=fs.readFileSync('tests/profile-import-browser.cjs','utf8').match(/
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
   page.on('pageerror',error=>errors.push(error.message));page.on('dialog',dialog=>dialog.accept());
   await page.route('**/js/firebase-config.js*',route=>route.fulfill({contentType:'application/javascript',body:base+profile}));
-  await page.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window._portfolioData);
   await page.locator('#admin-login-trigger').evaluate(el=>el.click());
   await page.locator('#admin-pw-input').fill('test');await page.locator('#admin-pw-submit').click();

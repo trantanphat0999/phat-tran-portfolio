@@ -16,7 +16,7 @@ const mock=fs.readFileSync(path.join(__dirname,'browser-regression.cjs'),'utf8')
  try{
   const page=await browser.newPage({viewport:{width:1400,height:950}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/js/firebase-config.js*',r=>r.fulfill({contentType:'application/javascript',body:mock}));
-  await page.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
+  await page.goto('http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);
   await page.evaluate(()=>localStorage.removeItem('portfolio.claudeLocal'));
   await page.locator('#admin-login-trigger').evaluate(e=>e.click());await page.locator('#admin-pw-input').fill('test');await page.locator('#admin-pw-submit').click();
   await page.locator('[data-ws-nav=settings]').click();

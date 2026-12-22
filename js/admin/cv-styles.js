@@ -141,6 +141,13 @@
   #am-cv-field-count{display:block;margin-top:10px;font-size:12px;font-weight:600}
   #am-cv-overlay .cv-section h3{text-transform:capitalize;font-size:17px;scroll-margin-top:130px}
   #am-cv-overlay .am-cv-field [contenteditable]:focus-visible{outline:3px solid #6999c9;outline-offset:2px}
+  #am-cv-overlay #am-cv-lead-preset{background:#253e5e;border-color:#6483ab;border-radius:12px;min-height:44px;font-weight:650}
+  #am-cv-overlay .cv-content-group{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 8px}
+  #am-cv-overlay .cv-content-group h4{font-size:14px;overflow-wrap:anywhere;margin:0}
+  #am-cv-overlay .cv-content-group button{flex-shrink:0}
+  #am-cv-overlay .cv-field-source{font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap;margin:10px 0}
+  #am-cv-text-preview{max-height:36vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55}
+  #am-cv-overlay[data-step=content] #am-cv-suggest-fit{display:none}
   @media(max-width:700px){
    #am-cv-overlay[data-step=content] .am-cv-tools{max-height:none;order:1;overflow:visible}
    #am-cv-overlay[data-step=content] .cv-preview-column{min-height:480px;order:0}

@@ -20,9 +20,9 @@ test('Company project cards are independent of their detail images',()=>{
   assert.equal(projectCardImage({title:'Independent project',image:'image/TKP.png'}),'image/TKP.png');
 });
 
-test('Responsive portrait assets apply only to the bundled photo, never an owner replacement',()=>{
-  assert.equal(profilePhotoAssets('image/1217VUTP0792.JPG').src,'image/avatar-640.jpg');
-  assert.match(profilePhotoAssets('image/1217VUTP0792.JPG').webp,/320w.*640w/);
+test('Map the old bundled portrait to the new avatar and preserve custom uploads',()=>{
+  assert.equal(profilePhotoAssets('image/1217VUTP0792.JPG').src,'image/phat-tran.png');
+  assert.deepEqual(profilePhotoAssets('image/1217VUTP0792.JPG'),profilePhotoAssets('image/phat-tran.png'));
   assert.deepEqual(profilePhotoAssets('image/new-avatar.png'),{src:'image/new-avatar.png',srcset:'',webp:''});
   assert.equal(profilePhotoAssets('javascript:alert(1)').src,'');
 });

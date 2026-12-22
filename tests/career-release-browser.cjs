@@ -5,7 +5,7 @@ const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).diges
  const browser=await chromium.launch({channel:'msedge',headless:true});
  try{
  const page=await browser.newPage({acceptDownloads:true,viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());await page.route('**/js/firebase-config.js*',route=>route.fulfill({contentType:'application/javascript',body:mock}));
- await page.goto('http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);const click=s=>page.locator(s).evaluate(el=>el.click());
+ await page.goto('http://127.0.0.1:5173/portfolio.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window._portfolioData);const click=s=>page.locator(s).evaluate(el=>el.click());
  await click('#admin-login-trigger');await page.locator('#admin-pw-input').fill('test');await click('#admin-pw-submit');await page.waitForSelector('#admin-workspace:not([hidden])');await click('[data-ws-nav="content"]');await click('[data-content-tab="facts"]');
  await page.waitForSelector('[data-import]');await click('[data-import]');await page.waitForFunction(()=>document.querySelector('[data-migration]').textContent.includes('Migration preview'));
  assert.equal(await page.evaluate(()=>!!window.__privateDocs?.['career-data']),false);assert.equal(await page.locator('[data-career-field="verificationStatus"]').inputValue(),'unverified');
