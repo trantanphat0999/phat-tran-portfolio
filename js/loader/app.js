@@ -1,3 +1,4 @@
+import { sharedContact, publicLink } from '../public-profile.js';
 import {renderCustomBlocks} from '../portfolio/custom-renderer.js';
 import {applyPublishedTheme} from '../portfolio/theme.js';
 import {partitionSkills,aiSkillCardMarkup} from '../portfolio/skill-presentation.js';
@@ -128,6 +129,7 @@ export async function initPortfolioLoader({ localPreview = false } = {}) {
       return;
     }
     const cached=await readLocalPortfolioCache();
+    portfolioData = cached;
     if(Object.keys(cached).length)renderAllSections(cached);
     portfolioData = await readAllPortfolioDocsSafe();
 
@@ -152,6 +154,16 @@ export async function initPortfolioLoader({ localPreview = false } = {}) {
     window._reloadPortfolioSection = reloadSection;
     window._reloadPortfolioMetadata = reloadMetadata;
     startFirebaseRefreshLoop();
+    const api = await getFirebaseApi();
+    api.watchPublicProfile?.((key, data) => {
+      if (document.body.classList.contains('admin-mode') ||
+          document.querySelector('#admin-edit-overlay.am-visible')) return;
+      const old = portfolioData[key];
+      if ((data._revision || 0) < (old?._revision || 0) ||
+          JSON.stringify(data) === JSON.stringify(old)) return;
+      portfolioData[key] = data;
+      renderAllSections({[key]:data});
+    });
   } catch (err) {
     console.error('[Loader] ❌ Failed to load from Firestore:', err);
     hideLoadingOverlay();
@@ -229,6 +241,10 @@ function renderAllSections(data,previous=null) {
       const carousel=key==='projects'?document.querySelector('.projects-scroll'):null;
       const left=carousel?.scrollLeft;
       render(data[key]);
+      if (key === 'header' && portfolioData.contact &&
+          (!data.contact || (previous && JSON.stringify(data.contact) === JSON.stringify(previous.contact)))) {
+        renderContact(portfolioData.contact);
+      }
       if(carousel&&Number.isFinite(left))carousel.scrollTo({left,behavior:'instant'});
     }
   }
@@ -329,18 +345,19 @@ function renderHeader(d) {
   });
 
   // Social links
-  for(const key of ['linkedin','github'])document.querySelectorAll(`[data-pl="${key}"]`).forEach(el=>{el.hidden=!d[key];if(d[key])el.href=d[key];else el.removeAttribute('href');});
+  for(const key of ['linkedin','github'])document.querySelectorAll(`[data-pl="${key}"]`).forEach(el=>{el.hidden=!publicLink(d[key]);if(!el.hidden)el.href=publicLink(d[key]);else el.removeAttribute('href');});
   document.getElementById('pm-name')?.replaceChildren(document.createTextNode(d.name||''));
   document.getElementById('pm-title')?.replaceChildren(document.createTextNode(d.title||''));
   document.title=[d.name,d.title].filter(Boolean).join(' — ');
   for(const [selector,value]of [['meta[name="description"]',d.tagline],['meta[property="og:title"]',document.title],['meta[property="og:description"]',d.tagline]])document.querySelector(selector)?.setAttribute('content',value||'');
 
   // Profile photo (avatar in hero + profile modal)
-  if (d.profilePhoto || d.avatar || Object.hasOwn(d,'avatar')) {
-    const assets=d.profilePhoto||d.avatar?profilePhotoAssets(d.profilePhoto||d.avatar):{src:generatedImage({theme:portfolioData.metadata?.visuals?.theme}),srcset:'',webp:''};
+  const photo = d.profilePhoto ?? d.avatar;
+  if (photo !== undefined) {
+    const assets=photo?profilePhotoAssets(photo):{src:generatedImage({theme:portfolioData.metadata?.visuals?.theme}),srcset:'',webp:''};
     document.querySelectorAll('#avatar-img, #pm-avatar-img').forEach(el => {
       if(el.getAttribute('src')!==assets.src)el.src=assets.src;
-      el.alt=d.profilePhoto||d.avatar?`${d.name||''} — profile photo`:'Minh họa lĩnh vực chuyên môn';
+      el.alt=photo?`${d.name||''} — profile photo`:'Minh họa lĩnh vực chuyên môn';
       if(assets.srcset)el.setAttribute('srcset',assets.srcset);else el.removeAttribute('srcset');
       const source=el.closest('picture')?.querySelector('source');
       if(source){if(assets.webp)source.setAttribute('srcset',assets.webp);else source.removeAttribute('srcset');}
@@ -348,7 +365,11 @@ function renderHeader(d) {
   }
 
   window._profileDetails={name:d.name,...(portfolioData.metadata?.visuals?{gender:'',dob:'',hometown:d.location||'',hobbies:'',strengths:'',weaknesses:''}:{}),...d.profileDetails};
-  const status=document.querySelector('.hero-status'); if(status)status.hidden=d.openToWork===false;
+  const status=document.querySelector('.hero-status');
+  if(status) {
+    status.hidden = d.openToWork === false || !d.availability;
+    status.style.display = status.hidden ? 'none' : '';
+  }
   // Hero tags container
   const tagsContainer = document.querySelector('[data-pl="heroTags"]');
   if (tagsContainer && d.heroTags) {
@@ -843,6 +864,7 @@ function renderEducation(d) {
 
 // ─── CONTACT ─────────────────────────────────────────────────
 function renderContact(d) {
+  d = sharedContact(portfolioData.header, d);
   // Contact info
   document.querySelectorAll('[data-pl="contact-email"]').forEach(el => {
     el.textContent = d.email || '';

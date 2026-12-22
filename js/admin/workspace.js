@@ -11,14 +11,14 @@ import {studioStyles} from './studio-ui.js';
 import {mountCareerLibrary} from './career-library.js';
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const sections=[
-  ['header','Identity & contact','Name, role, social links and introduction','user-3'],
+  ['header','Landing page & profile','Shared photo, role, contact details and landing page content','user-3'],
   ['summary','Professional summary','Expertise, leadership and career direction','file-text'],
   ['experience','Experience','Roles, companies and measurable outcomes','briefcase'],
   ['skills','Technical skills','Categories, tools and capabilities','code-box'],
   ['projects','Projects','Case studies, responsibilities and results','folder-3'],
   ['achievements','Achievements','Recognition and quality engineering highlights','award'],
   ['education','Education & certifications','Qualifications and verified credentials','graduation-cap'],
-  ['contact','Contact channels','Email, social profiles and availability','mail'],
+  ['contact','Contact channels','Social profiles and extra landing page links','mail'],
 ];
 let hooks,active='overview',visible=false,publicHash=location.hash.startsWith('#admin/')?'':location.hash;
 const $=id=>document.getElementById(id);

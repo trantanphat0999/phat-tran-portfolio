@@ -14,6 +14,7 @@ import {
   getFirestore,
   doc,
   getDoc,
+  onSnapshot,
   setDoc,
   collection,
   getDocs,
@@ -472,4 +473,16 @@ export async function resolvePendingPortfolioWrite(docId, action) {
   if(action!=='overwrite')throw new Error('Invalid resolution action.');
   const saved=await commitDocument(docId,{...pending.data,_revision:remote._revision||0},Number(remote._revision||0));
   clearPendingPortfolioWrite(docId,pending.queuedAt);await updateLocalPortfolioDoc(docId,saved,{source:'firebase'});return {synced:true};
+}
+
+// Only subscribe to the two public documents used on the landing page.
+export function watchPublicProfile(onChange) {
+  const stops = ['header','contact'].map(key =>
+    onSnapshot(doc(db,'portfolio',key), snapshot => {
+      if (!snapshot.exists() || snapshot.metadata.hasPendingWrites) return;
+      if (readPendingPortfolioWrites().some(item => item.docId === key)) return;
+      onChange(key, snapshot.data());
+    }, error => console.warn('Profile subscription unavailable', key, error.code))
+  );
+  return () => stops.forEach(stop => stop());
 }

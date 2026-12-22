@@ -11,13 +11,16 @@ const root = process.env.LANDING_TEST_URL || 'http://127.0.0.1:5173/';
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(root);
+    await page.waitForSelector('html[data-profile-source="firebase"]');
+    await page.locator('.portrait img').evaluate(img=>img.decode());
+    const portrait = await page.locator('.portrait img').getAttribute('src');
     const view = page.getByRole('link',{name:'View Portfolio'});
     for (const [width,height] of [[320,568],[360,740],[390,844],[768,1024],[1024,768],[1366,768],[1440,900]]) {
       await page.setViewportSize({width,height});
       await page.evaluate(()=>document.fonts.ready);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       assert.equal(await page.evaluate(()=>document.getAnimations().length),0);
-      assert.ok(await page.locator('.portrait img').evaluate(e=>e.naturalWidth>0 && e.currentSrc.endsWith('/image/phat-tran.png')));
+      assert.ok(await page.locator('.portrait img').evaluate(e=>e.naturalWidth>0));
       const photo=await page.locator('.portrait').boundingBox();
       const image=await page.locator('.portrait img').boundingBox();
       assert.ok(Math.abs(image.x-photo.x)<1 && Math.abs(image.y-photo.y)<1);
@@ -42,6 +45,7 @@ const root = process.env.LANDING_TEST_URL || 'http://127.0.0.1:5173/';
     await page.waitForFunction(()=>window._portfolioData?.header);
     assert.ok(await page.locator('#admin-login-trigger').count());
     for (const selector of ['#avatar-img','#pm-avatar-img']) {
+      assert.equal(await page.locator(selector).getAttribute('src'),portrait);
       const matches = await page.locator(selector).evaluate(img => {
         const {profilePhoto,avatar} = window._portfolioData.header;
         const source = profilePhoto || avatar;

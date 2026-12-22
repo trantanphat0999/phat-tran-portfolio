@@ -1,3 +1,4 @@
+import { initialLanding } from './public-profile.js';
 /**
  * DB SEED SCRIPT
  * =====================================================
@@ -14,17 +15,18 @@
 
 // ─── DATA: HEADER ───────────────────────────────────────────
 const headerData = {
-  name: "Tran Tan Phat",
+  landing: {...initialLanding},
+  name: "Phat Tran",
   title: "Quality Assurance Lead",
   tagline:
     "I’m a Quality Assurance Lead with 4+ years of hands-on experience in API automation, performance testing, and security testing. I lead and mentor more than 10 QA engineers, from junior to senior, and oversee release readiness across 15+ products and projects. I tailor test strategies to each project’s risks and build AI tools that help engineers design tests and analyze results faster.",
-  location: "Binh Tan, Ho Chi Minh City",
+  location: "Binh Thanh, Ho Chi Minh City",
   email: "trantanphat190999@gmail.com",
   phone: "0971817167",
   experience: "4+ Years in QA Engineering",
   availability: "Available for Remote Work",
   linkedin: "https://www.linkedin.com/in/tran-tan-phat-52631b261/",
-  github: "https://github.com/trantanphat0999/portfolio.github.io",
+  github: "https://github.com/trantanphat0999",
   openToWork: true,
   heroTags: [
     "QA Team Leadership",
@@ -499,11 +501,11 @@ const educationData = {
 const contactData = {
   email: "trantanphat190999@gmail.com",
   phone: "0971817167",
-  location: "Binh Tan, Ho Chi Minh City",
+  location: "Binh Thanh, Ho Chi Minh City",
   socials: [
-    { name: "Fullstack QA Learning Studio", icon: "ri-graduation-cap-line", url: "https://fullstack-qa-studio-2611.web.app/" },
+    { name: "Fullstack QA Learning Studio", landingLabel: "QA Learning Studio", icon: "ri-graduation-cap-line", url: "https://fullstack-qa-studio-2611.web.app/" },
     { name: "LinkedIn", icon: "ri-linkedin-fill", url: "https://www.linkedin.com/in/tran-tan-phat-52631b261/" },
-    { name: "GitHub", icon: "ri-github-fill", url: "https://github.com/trantanphat0999/portfolio.github.io" },
+    { name: "GitHub", icon: "ri-github-fill", url: "https://github.com/trantanphat0999" },
     { name: "Facebook", icon: "ri-facebook-fill", url: "https://www.facebook.com/trantanphat1909/" },
     { name: "TikTok", icon: "ri-tiktok-fill", url: "https://www.tiktok.com/@learnqa?lang=vi-VN" },
     { name: "Zalo", icon: "ri-message-3-fill", url: null, isZalo: true },

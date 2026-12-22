@@ -185,3 +185,12 @@ nav a::after { content:""; width:15px; height:15px; background:currentColor; mas
   .bio { font-size:14px }
   h1 { margin:6px 0 8px }
 }
+
+[hidden] { display:none !important }
+h1,.bio,.role,.availability,.location,.impact,.actions span,nav a { overflow-wrap:anywhere }
+.impact div,.intro,.actions span { min-width:0 }
+nav,.location { flex-wrap:wrap }
+.portrait img { object-fit:cover }
+.portrait.no-photo { display:none }
+main:has(.no-photo) { grid-template-columns:1fr; justify-items:center }
+main:has(.no-photo) .intro { max-width:680px }

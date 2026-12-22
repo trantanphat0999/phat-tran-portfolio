@@ -51,6 +51,15 @@ export async function getBundledSeedDocs() {
   }
 }
 
+// Restore the last published profile without loading the full bundled portfolio.
+export function cachedPublicProfile() {
+  const cached = readJson(CACHE_KEY, {});
+  const pending = readPendingPortfolioWrites();
+  return Object.fromEntries(['header','contact']
+    .filter(key => cached[key] && !pending.some(item => item.docId === key))
+    .map(key => [key,cached[key]]));
+}
+
 export async function readLocalPortfolioCache() {
   const bundled = await getBundledSeedDocs();
   const cached = readJson(CACHE_KEY, {});

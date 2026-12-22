@@ -1,3 +1,4 @@
+import { landingContent, publicLink, socialKey } from '../public-profile.js';
 import {runAi,assertAiCurrent,loadAiSettings} from '../ai/service.js';
 import {activeProvider,normalizeSettings} from '../ai/settings.js';
 import {contextPicker} from './studio-ui.js';
@@ -21,7 +22,7 @@ import {
 import { loadScript } from './load-script.js';
 import { clone, ensureItemIds, newId, atPath, validateItem } from './data-model.js';
 import { ADMIN_STYLES } from './styles.js';
-import { educationLogo } from '../portfolio-media.js';
+import { educationLogo, profilePhotoAssets } from '../portfolio-media.js';
 import { initWorkspace, showWorkspace, toggleWorkspace, mountWorkspaceAI } from './workspace.js';
 
 let isAdminMode = false;
@@ -452,7 +453,7 @@ function deactivateAdminMode(force = false) {
 
 // ─── EDIT BUTTONS ────────────────────────────────────────────
 const SECTIONS = [
-  { id: 'header-edit-btn',       targetEl: 'header',        section: 'header',       label: 'Header' },
+  { id: 'header-edit-btn',       targetEl: 'header',        section: 'header',       label: 'Landing page & profile' },
   { id: 'summary-edit-btn',      targetEl: '#summary',      section: 'summary',      label: 'Summary' },
   { id: 'experience-edit-btn',   targetEl: '#experience',   section: 'experience',   label: 'Experience' },
   { id: 'skills-edit-btn',       targetEl: '#skills',       section: 'skills',       label: 'Skills' },
@@ -1222,7 +1223,15 @@ function renderForm(section, data) {
 
 // ── HEADER FORM ──
 function renderHeaderForm(d) {
+  const landing = landingContent(d);
+  const field = (key, label, max = 32) => `
+    <div class="am-form-group"><label>${label}
+      <input class="am-input" data-path="landing.${key}" maxlength="${max}" value="${esc(landing[key])}">
+    </label></div>`;
   return `
+    <div class="am-section-label">Shared profile</div>
+    <p>Changes here appear on the landing page and portfolio. Manage additional footer links in Contact.</p>
+    ${renderImageUploadField('Profile Photo URL', 'profilePhoto', d.profilePhoto ?? d.avatar ?? '')}
     <div class="am-form-group"><label>Full Name</label>
       <input class="am-input" data-key="name" value="${esc(d.name)}"></div>
     <div class="am-form-group"><label>Job Title</label>
@@ -1241,6 +1250,21 @@ function renderHeaderForm(d) {
       <input class="am-input" data-key="linkedin" value="${esc(d.linkedin || '')}" placeholder="https://linkedin.com/in/..."></div>
     <div class="am-form-group"><label>GitHub URL</label>
       <input class="am-input" data-key="github" value="${esc(d.github || '')}" placeholder="https://github.com/..."></div>
+    <div class="am-form-group"><label>Open to work</label><select class="am-input" data-key="openToWork"><option value="true" ${d.openToWork!==false?'selected':''}>Yes</option><option value="false" ${d.openToWork===false?'selected':''}>No</option></select></div>
+    <div class="am-section-label">Landing page</div>
+    <div class="am-form-group"><label>Short introduction
+      <textarea class="am-textarea" data-path="landing.bio" rows="3" maxlength="260">${esc(landing.bio)}</textarea>
+    </label></div>
+    <p>The first number comes from Experience (e.g. 4+ Years in QA). Leave a label blank to hide a metric.</p>
+    ${field('experienceLabel','Experience label')}
+    ${field('team','Second number',10)}
+    ${field('teamLabel','Second label')}
+    ${field('projects','Third number',10)}
+    ${field('projectsLabel','Third label')}
+    ${field('portfolioButton','Portfolio button',24)}
+    ${field('contactButton','Email button',24)}
+    ${field('cvButton','CV button',24)}
+    <div class="am-section-label">Portfolio details</div>
     <div class="am-form-group">
       <label style="display: flex; justify-content: space-between; align-items: center;">
         <span>Tagline / Description</span>
@@ -1251,8 +1275,6 @@ function renderHeaderForm(d) {
       <textarea class="am-textarea" data-key="tagline" rows="4">${esc(d.tagline)}</textarea></div>
     <div class="am-form-group"><label>Hero Tags (comma-separated)</label>
       <input class="am-input" data-key="heroTags" value="${esc((d.heroTags||[]).join(', '))}"></div>
-    ${renderImageUploadField('Profile Photo URL', 'profilePhoto', d.profilePhoto || d.avatar || '')}
-    <div class="am-form-group"><label>Open to work</label><select class="am-input" data-key="openToWork"><option value="true" ${d.openToWork!==false?'selected':''}>Yes</option><option value="false" ${d.openToWork===false?'selected':''}>No</option></select></div>
     ${Object.entries({gender:'Male',dob:'January 19, 1999',hometown:'Binh Tan, Ho Chi Minh City, Vietnam',hobbies:'Exploring new technologies, reading tech blogs, gaming, photography',strengths:'Detail-oriented, fast learner, analytical mindset, strong collaborator',weaknesses:'Perfectionist — sometimes spends too long perfecting edge cases'}).map(([key,value])=>`<div class="am-form-group"><label>Profile: ${esc(key)}</label><input class="am-input" data-path="profileDetails.${key}" value="${esc(d.profileDetails?.[key]??value)}"></div>`).join('')}
   `;
 }
@@ -1565,12 +1587,7 @@ function renderEducationForm(d) {
 // ── CONTACT FORM ──
 function renderContactForm(d) {
   return `
-    <div class="am-form-group"><label>Email</label>
-      <input class="am-input" data-key="email" value="${esc(d.email)}"></div>
-    <div class="am-form-group"><label>Phone Number</label>
-      <input class="am-input" data-key="phone" value="${esc(d.phone)}"></div>
-    <div class="am-form-group"><label>Location</label>
-      <input class="am-input" data-key="location" value="${esc(d.location)}"></div>
+    <p>Edit email, phone, location, LinkedIn and GitHub in Landing page &amp; profile.</p>
     <div class="am-section-label">Social Networks</div>
     ${(d.socials||[]).map((s, i) => `
       <div class="am-sub-card">
@@ -1582,8 +1599,11 @@ function renderContactForm(d) {
           <input class="am-input" data-path="socials.${i}.name" value="${esc(s.name||'')}"></div>
         <div class="am-form-group"><label>Icon (Remix icon class)</label>
           <input class="am-input" data-path="socials.${i}.icon" value="${esc(s.icon||'')}" placeholder="ri-linkedin-fill"></div>
+        ${socialKey(s) ? '<p>URL linked to the shared profile.</p>' : `
         <div class="am-form-group"><label>URL</label>
           <input class="am-input" data-path="socials.${i}.url" value="${esc(s.url||'')}"></div>
+        <div class="am-form-group"><label>Landing page link label (blank to hide)</label>
+          <input class="am-input" maxlength="32" data-path="socials.${i}.landingLabel" value="${esc(s.landingLabel||'')}"></div>`}
       </div>`).join('')}
   `;
 }
@@ -1601,6 +1621,12 @@ async function saveSection(section) {
       if(Array.isArray(updatedData[key]))updatedData[key].forEach(item=>{const original=baselineData?.[key]?.find(x=>x._id===item._id);validateItem(section,item,updatedData[key],{newItem:!original,original});});
     }
     if(section==='header'){
+      if (updatedData.profilePhoto && !profilePhotoAssets(updatedData.profilePhoto).src) {
+        throw new Error('Upload a profile photo or enter a valid image URL.');
+      }
+      for (const key of ['linkedin','github']) {
+        if (updatedData[key] && !publicLink(updatedData[key])) throw new Error('Enter a valid HTTP or HTTPS profile URL.');
+      }
       for(const key of ['name','title'])if(!String(updatedData[key]||'').trim())throw new Error(`${key} is required.`);
       if(updatedData.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(updatedData.email))throw new Error('Enter a valid email address.');
     }
